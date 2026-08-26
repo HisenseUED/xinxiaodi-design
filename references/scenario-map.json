@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "brand": "信小递",
+  "brandSlug": "xinxiaodi",
+  "$purpose": "场景匹配评估的机读事实源。生成 HTML 前，agent 必须用本文件把 PRD 每一屏的场景与『示例成品页 / 组件库』做重合度比对，再按 overlapRules 走三档路由。示例页只作复用来源，组件库是拼装来源。",
+
+  "pageTypes": ["登录页", "首页", "功能选择页", "列表页", "搜索页", "操作页", "弹窗/面板", "详情页"],
+
+  "$sharedNote": "搜索页(demo-search)为司机端/管理端共用页型：组件·token·成品完全同一份，仅实例内容不同。列表页搜索框点击 → 跳搜索页。",
+
+  "examplePages": [
+    {
+      "id": "demo-search",
+      "file": "examples/demo-search.html",
+      "pageType": "搜索页",
+      "shared": true,
+      "coversScenarios": ["列表页搜索框点击进入", "即时搜索(输入即出结果)", "默认/无结果空状态『未找到符合条件的单据』", "结果2行(编号+地址，命中词高亮)", "结果1行(名称，命中词高亮，含浅绿选中态)", "清除×"],
+      "composedOf": ["statusbar-titlebar"],
+      "notes": "共用页型(两端同一成品)。绿头(状态栏白字+返回+标题『搜索』+胶囊)内白色即时搜索框(放大镜 search_gray_16px + input + 清除× close_gray_full_16px，无查询按钮)；正文按输入 JS 切换 空状态/2行结果/1行结果。命中词高亮用品牌色 #00AAA6。列表页搜索框 readonly+onclick 跳本页。",
+      "entryFrom": "demo-list / demo-pending-arrival / demo-trailer-* 等列表页的搜索框"
+    },
+    {
+      "id": "demo-home",
+      "file": "examples/demo-home.html",
+      "pageType": "首页",
+      "coversScenarios": ["司机首页概览", "金刚区功能入口", "扫码接单+待办中心快捷卡", "公告条", "待办任务快捷区", "浮动按钮"],
+      "composedOf": ["statusbar-titlebar", "navigation", "card", "floating-button"],
+      "notes": "首页标准成品。快捷卡（扫码接单/待办中心）、金刚区网格、待办快捷区均在此还原。"
+    },
+    {
+      "id": "demo-list",
+      "file": "examples/demo-list.html",
+      "pageType": "列表页",
+      "coversScenarios": ["同类任务列表", "运单卡片列表", "搜索+筛选", "Tab 状态分组", "卡片底部按钮组", "批量/单条操作"],
+      "composedOf": ["statusbar-titlebar", "navigation", "searchbox", "tab", "card", "button-group", "button", "floating-button"],
+      "notes": "信小递最核心页型。运单卡片支持收起/展开/多选；三层结构（地点→调度单→运单）在此体现。"
+    },
+    {
+      "id": "demo-pending-arrival",
+      "file": "examples/demo-pending-arrival.html",
+      "pageType": "列表页",
+      "coversScenarios": ["待到库列表", "定位筛选", "扫码接单入口"],
+      "composedOf": ["statusbar-titlebar", "navigation", "searchbox", "card", "button-group"],
+      "notes": "列表页的具体业务实例（待到库），可直接作为同型列表的复用底板。"
+    },
+    {
+      "id": "demo-trailer-detail",
+      "file": "examples/demo-trailer-detail.html",
+      "pageType": "操作页",
+      "coversScenarios": ["拖车业务详情/操作页", "提柜录入", "拍照获取柜号", "图片上传(集装箱号/柜号照片)", "底部固定提交栏"],
+      "composedOf": ["statusbar-titlebar", "navigation", "card", "searchbox", "uploader", "button"],
+      "notes": "拖车业务详情页模板。拖车业务卡片·详情版（.card--trailer）在 .card__order-body 字段下追加拍照获取搜索框 + 图片上传组件；底部 .action-bar + .btn--lg 提交。完全复用已有组件。"
+    },
+    {
+      "id": "demo-trailer-weighing",
+      "file": "examples/demo-trailer-weighing.html",
+      "pageType": "列表页",
+      "coversScenarios": ["过磅列表", "过磅登记弹窗", "拖车业务卡片(无场站头)", "轻量表单弹窗"],
+      "composedOf": ["statusbar-titlebar", "navigation", "searchbox", "card", "dialog", "input", "button"],
+      "notes": "过磅列表页 + 过磅登记弹窗。点卡片『过磅登记』按钮(XUI.openDialog)弹出过磅登记 dialog（过磅重量 input + KG 单位 + 提交）。卡片为拖车业务卡片·过磅版(无场站头)。"
+    },
+    {
+      "id": "demo-trailer-reschedule",
+      "file": "examples/demo-trailer-reschedule.html",
+      "pageType": "列表页",
+      "coversScenarios": ["改约列表", "入园改约弹窗", "只读展示字段", "时间段选择(起—止)", "轻量表单弹窗"],
+      "composedOf": ["statusbar-titlebar", "navigation", "searchbox", "card", "dialog", "input", "button"],
+      "notes": "改约列表页 + 入园改约弹窗。点卡片『改约』按钮(XUI.openDialog)弹出入园改约 dialog：预约入园日期(只读 input) + 预约时间段(两个 .dialog__field-select 起—止) + 提交。表单字段上下布局。"
+    },
+    {
+      "id": "login",
+      "file": "examples/login.html",
+      "pageType": "登录页",
+      "coversScenarios": ["身份认证", "手机号/验证码登录"],
+      "composedOf": ["input", "button"],
+      "notes": "Logo + input-register + button-primary-large 居中布局。"
+    },
+    {
+      "id": "demo-interaction",
+      "file": "examples/demo-interaction.html",
+      "pageType": "弹窗/面板",
+      "coversScenarios": ["组件动态交互", "底部弹出面板", "选择器", "弹窗"],
+      "composedOf": ["dialog", "selector", "tab", "button"],
+      "notes": "交互行为参考（面板开合、选择器、弹窗）。"
+    },
+    {
+      "id": "demo-trailer",
+      "file": "examples/demo-trailer.html",
+      "pageType": "功能选择页",
+      "coversScenarios": ["拖车业务子功能入口", "功能球网格", "二级页面定位", "返回导航"],
+      "composedOf": ["statusbar-titlebar", "navigation"],
+      "notes": "拖车业务功能选择页标准成品。12 个子功能球（派车/过磅/提柜/落柜/入院/离院/提重柜/反重柜/换车接单/改约/业务监控/异常提报），图标来自 assets/icons/tuoche/（中文拼音命名）。功能球点击直接 location.href 进入对应列表页；换车接单/业务监控/派车为管理端功能，driver demo 中点『换车接单』→ XUI.toast 占位。"
+    },
+    {
+      "id": "demo-trailer-tigui",
+      "file": "examples/demo-trailer-tigui.html",
+      "pageType": "列表页",
+      "coversScenarios": ["提柜列表", "三层结构(提柜点→调度单→运单)", "搜索+查询项筛选", "每运单一个提柜按钮"],
+      "composedOf": ["statusbar-titlebar", "navigation", "searchbox", "card", "button"],
+      "notes": "提柜列表页。拖车业务卡片(.card--trailer)每个运单小卡片带 .card__waybill-actions『提柜』按钮 → demo-trailer-detail.html。长字段(100%)：首个装货点/月台信息/要求装货时间。"
+    },
+    {
+      "id": "demo-trailer-ruyuan",
+      "file": "examples/demo-trailer-ruyuan.html",
+      "pageType": "列表页",
+      "coversScenarios": ["入园列表", "多选运单", "调度单分组全选", "分组入园登记 → toast"],
+      "composedOf": ["statusbar-titlebar", "navigation", "searchbox", "card", "checkbox-radio", "button"],
+      "notes": "入园列表页(落柜/离园同型)。复用 .checkbox 视觉，行内 onclick toggleCb/toggleGroup(用 stopImmediatePropagation 绕过 initCheckbox 自动切换)实现运单多选 + 调度单全选；.card__footer 分组『入园登记』按钮 register() 校验选中数 → XUI.toast。字段：车牌号/订舱号/柜子类型/柜号(L)/月台信息(L)/要求装货时间(L)/装货点顺序/是否多地拼货。"
+    },
+    {
+      "id": "demo-trailer-luogui",
+      "file": "examples/demo-trailer-luogui.html",
+      "pageType": "列表页",
+      "coversScenarios": ["落柜列表", "多选运单", "分组落柜登记 → toast"],
+      "composedOf": ["statusbar-titlebar", "navigation", "searchbox", "card", "checkbox-radio", "button"],
+      "notes": "落柜列表页，与入园同型(demo-trailer-ruyuan 复制微调)，按钮『落柜登记』。"
+    },
+    {
+      "id": "demo-trailer-liyuan",
+      "file": "examples/demo-trailer-liyuan.html",
+      "pageType": "列表页",
+      "coversScenarios": ["离园列表", "多选运单", "分组离园登记 → toast"],
+      "composedOf": ["statusbar-titlebar", "navigation", "searchbox", "card", "checkbox-radio", "button"],
+      "notes": "离园列表页，与入园同型，新增『装货进度』字段、去掉『要求装货时间』，按钮『离园登记』。"
+    },
+    {
+      "id": "demo-trailer-tizhonggui",
+      "file": "examples/demo-trailer-tizhonggui.html",
+      "pageType": "列表页",
+      "coversScenarios": ["提重柜列表", "多选运单", "装货进度筛选(sheet 动作面板)", "按进度过滤运单", "分组提重柜登记 → toast"],
+      "composedOf": ["statusbar-titlebar", "navigation", "searchbox", "card", "checkbox-radio", "sheet", "button"],
+      "notes": "提重柜列表页。离园同型多选 + 顶部『装货进度』筛选 chip 打开 sheet(动作面板：全部/开始拣货/开始装柜/装柜完成)，applyProgress() 按 data-progress 过滤 .card__waybill 并更新 chip。独立页(body 非 #app)加 .sheet-overlay 居中限宽覆盖。"
+    },
+    {
+      "id": "demo-trailer-fanzhonggui",
+      "file": "examples/demo-trailer-fanzhonggui.html",
+      "pageType": "列表页",
+      "coversScenarios": ["返重柜列表", "三层结构(还柜点→调度单→运单)", "每运单一个返重柜按钮"],
+      "composedOf": ["statusbar-titlebar", "navigation", "searchbox", "card", "button"],
+      "notes": "返重柜列表页。每运单 .card__waybill-actions『返重柜』按钮 → demo-trailer-fanzhonggui-form.html。字段：提单号/车牌号/订舱号/柜子类型/货品分类/货品件数/货品重量/货品体积/柜号(L)。"
+    },
+    {
+      "id": "demo-trailer-fanzhonggui-form",
+      "file": "examples/demo-trailer-fanzhonggui-form.html",
+      "pageType": "操作页",
+      "coversScenarios": ["返重柜操作", "运单信息只读", "返柜凭证照片上传", "底部提交栏(校验≥1张)"],
+      "composedOf": ["statusbar-titlebar", "navigation", "card", "uploader", "button"],
+      "notes": "返重柜操作页。拖车业务卡片·详情版 + 图片上传(返柜凭证)；submitFanzhonggui 校验至少一张照片 → XUI.toast 后返回列表。复用 demo-trailer-detail 的 uploader JS。"
+    },
+    {
+      "id": "demo-exception-report",
+      "file": "examples/demo-exception-report.html",
+      "pageType": "功能选择页",
+      "coversScenarios": ["异常提报通用导航页", "menu-item 列表(返空柜/变更柜号/其他异常)", "请查询要提报的单号弹窗", "按类型路由到对应表单"],
+      "composedOf": ["statusbar-titlebar", "menu-item", "dialog", "sheet", "input", "button"],
+      "notes": "异常提报通用导航页(渐变头部 + 功能标识 + menu-list)。异常提报详情『不作页面，用弹窗』(Figma 7532:86540)：点列表项 openException(type) 弹『请查询要提报的单号』弹窗，确定 confirmQuery() → 关闭查询弹窗并打开异常提报表单弹窗 #exform-dialog(运单信息只读卡 + 拖车异常类型 sheet + 备注 textarea 0/50 + 照片上传 + 提交)。返空柜/变更柜号入口会预置拖车异常类型，其他异常留待手选；提交 XUI.toast 后关闭弹窗。返空柜与变更柜号图标一致(fankonggui.svg)。"
+    }
+  ],
+
+  "components": [
+    { "slug": "statusbar-titlebar", "serves": ["顶部状态栏", "标题栏", "返回导航", "小程序胶囊"], "preview": "preview/component-statusbar-titlebar.html" },
+    { "slug": "navigation", "serves": ["定位栏", "扫码接单入口", "展开收起 pill"], "preview": "preview/component-navigation.html" },
+    { "slug": "searchbox", "serves": ["搜索框", "查询项筛选下拉", "排序/筛选图标按钮"], "preview": "preview/component-searchbox.html" },
+    { "slug": "tab", "serves": ["同类任务状态分组切换", "多标签页切换"], "preview": "preview/component-navigation.html" },
+    { "slug": "card", "serves": ["运单卡片", "签收管理卡片", "物流信息卡片", "首页快捷卡"], "preview": "preview/component-card.html" },
+    { "slug": "button", "serves": ["页面级主操作", "卡片内操作", "次要/清除/文字按钮"], "preview": "preview/component-button.html" },
+    { "slug": "button-group", "serves": ["卡片底部操作按钮组", "更多浮窗"], "preview": "preview/component-button.html" },
+    { "slug": "input", "serves": ["注册/登录输入框", "表单文本录入"], "preview": "preview/component-input.html" },
+    { "slug": "selector", "serves": ["多选框", "单选框", "父子联动多选"], "preview": "preview/component-dialog.html" },
+    { "slug": "dialog", "serves": ["弹窗", "确认/取消", "表单弹窗"], "preview": "preview/component-dialog.html" },
+    { "slug": "sheet", "serves": ["动作面板(列表选择)", "选择器(单列滚轮)", "时间选择(多列滚轮)", "表单级弹出选择"], "preview": "preview/component-sheet.html" },
+    { "slug": "tag", "serves": ["运单状态标签(蓝)", "2C/收货点标签(橙)", "电商补货标签(紫)"], "preview": "preview/component-card.html" },
+    { "slug": "checkbox-radio", "serves": ["多选框", "单选框", "父子联动多选"], "preview": "preview/component-card.html" },
+    { "slug": "divider", "serves": ["分割线", "带展开收起分割线"], "preview": "preview/component-card.html" },
+    { "slug": "floating-button", "serves": ["右下角浮动操作", "返回顶部"], "preview": "preview/component-navigation.html" }
+  ],
+
+  "overlapRules": {
+    "$description": "对 PRD 的每一屏分别评估，产出『高/低/零』三档之一，并按 route 执行。评估结果在对话中向用户汇报，不写进 HTML。",
+    "unit": "逐屏（screen-by-screen），不是整个需求一次性评估",
+    "tiers": [
+      {
+        "tier": "高重合",
+        "threshold": "该屏页型命中某个 examplePage，且其核心区块（composedOf 里的主要组件）覆盖 >= 70%",
+        "route": "以该 examplePage 为底板复制微调",
+        "allowedAdjustments": [
+          "替换数据、文案、图标",
+          "隐藏/删除组件中当前场景用不到的子元素（如卡片某字段为空则整段不渲染）",
+          "增减列表项数量、调整分组数据",
+          "复用组件已定义的状态类（如卡片 collapsed/expanded/checkbox）"
+        ],
+        "forbidden": ["改动组件的 DOM 结构骨架", "重写组件样式", "新增规范外的视觉装饰"]
+      },
+      {
+        "tier": "低重合",
+        "threshold": "无现成 examplePage 覆盖该页型/编排，但所需区块在 components 里都能找到对应组件",
+        "route": "用 components 里的组件 + ui.css 的 class 逐块拼装；每块能追溯到某个组件 slug",
+        "allowedAdjustments": ["按页型规范编排组件顺序", "组合多个组件构成新页面"],
+        "forbidden": ["自造组件样式", "引用 examples 里未回收的页面私有 class"]
+      },
+      {
+        "tier": "零重合",
+        "threshold": "该屏页型在 examplePage 找不到、且所需核心区块在 components 里也没有对应组件",
+        "route": "STOP — 停止生成该屏 HTML",
+        "onZero": {
+          "step1": "输出《缺口报告》：列出缺哪些组件 / 页型 / 图标 / token，以及各自属于哪一屏、哪个区块",
+          "step2": "询问用户二选一：(A) 由人类补充缺失的组件/资源后再生成；(B) 同意 agent 先自由发挥做出该屏（产出视为非规范，待后续补规范）",
+          "step3": "等待用户答复后再继续；未答复不得擅自发挥"
+        }
+      }
+    ]
+  },
+
+  "homeEntryRule": {
+    "$description": "首页功能入口歧义：PRD 未说清时必须先向人类确认，再按方式处理。首页一律复制 examples/demo-home.html，不整块重画。",
+    "gridEntries": ["待到库", "待提货", "待打卡", "待派送", "待运抵", "待签收", "回单上传", "送货交接", "历史记录", "服务反馈(仓库服务反馈中心)", "拖车业务", "异常提报", "待办中心"],
+    "$endDisambiguation": "『回单上传』『拖车业务』与管理端同名，『待签收↔签收管理』『异常提报↔超期预警』与管理端同域；用户只提名称未说端时，先按 SKILL.md 闸门 0 消歧(问司机端还是管理端)，不得默认司机端。",
+    "whenUnclear": "必须询问人类：是『在首页金刚区新增功能球(新增模块)』还是『在现有功能球里改』？",
+    "newBall": "引用 demo-home，在金刚区加一个新的真实 SVG 图标(+可选角标)，点击进入该功能的功能选择页/列表页；首页其余保持 demo-home 原样。",
+    "modifyExisting": "引用 demo-home，不新增图标，点击对应现有功能球进入该功能的列表页；首页其余保持不变。",
+    "forbidden": "把金刚区改 emoji、待办任务换自造九宫格、去掉渐变头部等『整块重画首页』行为。",
+    "fixedSections": "首页「待办任务」区（.section-title「待办任务」+ 运单卡片列表）为固定模块，生成新原型时原样复制 demo-home，不得增删卡片/改文案/换布局；仅当用户明确要求改动「待办任务」时才可调整。改动首页其他区域时该区同样保持原样。"
+  },
+
+  "sourceUsageRules": {
+    "examplesAreFor": "整页/整区块的复用底板（高重合时复制微调）",
+    "componentsAreFor": "缺现成页面时的拼装单元（低重合时组合）",
+    "examplePrivateClasses": "examples 里的页面私有 class（历史上如 .waybill-card）若属通用样式，应回收进 ui.css 成为正式组件类后再使用；未回收的私有 class 禁止在 prototypes 中引用",
+    "authoritativeCssPath": "references/ui.css",
+    "deprecatedTrees": ["任何非 references/ui.css 的样式路径（含旧 design-system/*、xinxiaodi-design-system/*）均禁止引用"]
+  },
+
+  "navigationFlows": {
+    "$description": "页面跳转链路（机读），供 demo 直接实现点击交互。链路：首页金刚区 → 功能选择页(导航页) → 列表页 → 操作/详情页。",
+    "拖车业务": {
+      "entry": { "from": "examples/demo-home.html", "trigger": "金刚区『拖车业务』功能球", "to": "examples/demo-trailer.html" },
+      "hub": { "page": "examples/demo-trailer.html", "pageType": "功能选择页", "note": "拖车业务导航页；功能球网格，点击各功能球进入对应列表页" },
+      "modules": [
+        { "module": "提柜", "listPage": { "pageType": "列表页", "example": "examples/demo-trailer-tigui.html", "listCard": "拖车业务卡片(.card--trailer)", "cardButton": "提柜" }, "detail": { "pageType": "操作页", "example": "examples/demo-trailer-detail.html" } },
+        { "module": "入园", "listPage": { "pageType": "列表页", "example": "examples/demo-trailer-ruyuan.html", "listCard": "拖车业务卡片(.card--trailer)", "cardButton": "入园登记", "note": "多选运单 + 调度单分组『入园登记』→ toast，无独立操作页" } },
+        { "module": "落柜", "listPage": { "pageType": "列表页", "example": "examples/demo-trailer-luogui.html", "listCard": "拖车业务卡片(.card--trailer)", "cardButton": "落柜登记", "note": "多选运单 + 分组『落柜登记』→ toast" } },
+        { "module": "提重柜", "listPage": { "pageType": "列表页", "example": "examples/demo-trailer-tizhonggui.html", "listCard": "拖车业务卡片(.card--trailer)", "cardButton": "提重柜登记", "note": "多选运单 + 装货进度筛选(sheet) + 分组『提重柜登记』→ toast" } },
+        { "module": "离园", "listPage": { "pageType": "列表页", "example": "examples/demo-trailer-liyuan.html", "listCard": "拖车业务卡片(.card--trailer)", "cardButton": "离园登记", "note": "多选运单 + 分组『离园登记』→ toast" } },
+        { "module": "过磅", "listPage": { "pageType": "列表页", "example": "examples/demo-trailer-weighing.html", "listCard": "拖车业务卡片(.card--trailer，无场站头)", "cardButton": "过磅登记" }, "detail": { "pageType": "弹窗/面板", "example": "examples/demo-trailer-weighing.html", "note": "过磅登记为轻量录入(过磅重量 KG)，点『过磅登记』弹出过磅登记弹窗(dialog)" } },
+        { "module": "返重柜", "listPage": { "pageType": "列表页", "example": "examples/demo-trailer-fanzhonggui.html", "listCard": "拖车业务卡片(.card--trailer)", "cardButton": "返重柜" }, "detail": { "pageType": "操作页", "example": "examples/demo-trailer-fanzhonggui-form.html", "note": "点每运单『返重柜』进入操作页，上传返柜凭证照片 + 提交" } },
+        { "module": "改约", "listPage": { "pageType": "列表页", "example": "examples/demo-trailer-reschedule.html", "listCard": "拖车业务卡片(.card--trailer)", "cardButton": "改约" }, "detail": { "pageType": "弹窗/面板", "example": "examples/demo-trailer-reschedule.html", "note": "改约为轻量录入，点『改约』弹出入园改约弹窗(dialog)：预约入园日期(只读) + 预约时间段(起—止两个时间选择) + 提交" } }
+      ],
+      "otherModules": ["派车", "换车接单", "业务监控"],
+      "otherModulesNote": "派车/换车接单/业务监控为管理端功能，不在司机端 demo 范围；demo 中『换车接单』功能球点击 → XUI.toast('换车接单功能建设中') 占位。",
+      "异常提报": {
+        "trigger": "导航页『异常提报』功能球",
+        "to": "examples/demo-exception-report.html",
+        "hubType": "通用导航页（menu-item 列表，非功能球网格）",
+        "title": "异常提报",
+        "items": ["返空柜", "变更柜号", "其他异常"],
+        "itemFlow": "异常提报详情用弹窗、不作页面(Figma 7532:86540)。点任一列表项 openException(type) → 弹『请查询要提报的单号』弹窗（选单号类型 + 输入单号 + 取消/确定）→ 确定 confirmQuery() 关闭查询弹窗并打开异常提报表单弹窗 #exform-dialog；返空柜/变更柜号入口预置『拖车异常类型』，其他异常留待手选。",
+        "formDialog": { "id": "#exform-dialog", "type": "弹窗(dialog 复用 .dialog)", "figma": "7532:86540", "width": "320px", "fields": ["运单信息只读卡(运单号/提单号/调度单号/柜子类型，bg-1 2列)", "拖车异常类型(.exform__select → #extype-sheet 动作面板)", "备注(.textarea + 0/50 计数)", "照片上传(.uploader-field)"], "submit": "提交 → XUI.toast('提交成功') 后关闭弹窗" },
+        "note": "异常提报点击后进入 menu-item 通用导航页，标题『异常提报』，列表项：返空柜 / 变更柜号 / 其他异常。异常提报详情为弹窗(#exform-dialog)而非独立页面。返空柜与变更柜号图标一致(tuoche/fankonggui.svg，待补变更柜号正式图标)。"
+      },
+      "listToDetailTrigger": "在列表页点击卡片底部的操作按钮(cardButton)进入对应详情/操作页。示例：提柜列表页点『提柜』按钮 → 提柜详情/操作页(examples/demo-trailer-detail.html)。",
+      "notes": "各列表页逐页字段/场站标签/按钮见 components/card.json.pageFieldConfig；列表卡片为拖车业务卡片(.card--trailer)，过磅页卡片无场站头；详情/操作页模板见 examples/demo-trailer-detail.html。子功能正确命名为 入园/离园/返重柜（demo-trailer.html 旧稿的入院/离院/反重柜为笔误，以此为准）。"
+    }
+  },
+
+  "knownGaps": [
+    {
+      "gap": "底部弹出面板 bottom-sheet",
+      "status": "resolved",
+      "note": "已补正式组件 sheet（弹出面板）：ui.css 第 21 节 .sheet-overlay/.sheet；组件规范 components/sheet.json；预览 preview/component-sheet.html。含动作面板(列表选择)/选择器(单列滚轮)/时间选择(多列滚轮)三变体，头部 取消/标题/确认，最高 536px 超出滚动。选择/时间录入用此面板，不再用居中 dialog 代替。"
+    },
+    {
+      "gap": "照片上传区域 photo-upload",
+      "status": "resolved",
+      "note": "已补正式组件 uploader（ui.css 第 20 节 .uploader-field/.uploader；组件规范 components/uploader.json；预览 preview/component-uploader.html）。拖车提柜/返重柜/异常录入等用该组件，不再用临时 proto-upload。"
+    },
+    {
+      "gap": "金刚区功能球 grid / 首页快捷卡 quick-actions",
+      "status": "deferred",
+      "note": "仅存在于 examples/demo-home 内联样式，非正式 ui.css 组件；原型暂复用示例私有类，待回收进 ui.css。"
+    },
+    {
+      "gap": "拖车子功能金刚区图标（派车/过磅/提柜/落柜/入院/离院/提重柜/反重柜/换车接单/改约/业务监控/异常提报）",
+      "status": "resolved",
+      "note": "已补齐 assets/icons/tuoche/ 下 12 个真实 SVG 图标（中文拼音命名），功能选择页成品见 examples/demo-trailer.html。"
+    }
+  ]
+}
