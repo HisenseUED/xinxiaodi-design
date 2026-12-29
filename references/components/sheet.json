@@ -18,7 +18,8 @@
       "header(.sheet__header：.sheet__cancel 取消 / .sheet__title 标题 / .sheet__confirm 确认)",
       "body(.sheet__body：可滚动内容区)",
       "list-content(.sheet__option / .sheet__option--selected)",
-      "wheel-content(.sheet__wheel + .sheet__wheel-band + .sheet__wheel-col + .sheet__wheel-item/--active)"
+      "wheel-content(.sheet__wheel + .sheet__wheel-band + .sheet__wheel-col + .sheet__wheel-item/--active)",
+      "footer(.sheet__footer：表单型 sheet 的底部固定操作栏，整宽主按钮钉底不随 body 滚动，用于『修改车辆/司机』等录入面板)"
     ],
     "required": ["overlay", "panel", "header", "body"]
   },
@@ -90,7 +91,10 @@
     { "scenario": "单号类型(值多时)", "variant": "picker-wheel", "when": "单号类型值多时用单列滚轮（值少时改用动作面板列表）" },
     { "scenario": "预约/改约时间段", "variant": "time-picker", "when": "入园改约选『起—止』时间（时:分 两列，或两个时间选择）" },
     { "scenario": "要求装货时间/预约入园时间", "variant": "time-picker", "when": "录入具体时间点（可含 日期列 + 时/分列）" },
-    { "scenario": "过磅/操作时间", "variant": "time-picker", "when": "需精确到时分的时间录入" }
+    { "scenario": "过磅/操作时间", "variant": "time-picker", "when": "需精确到时分的时间录入" },
+    { "scenario": "预约状态选择(管理端订单预约弹窗)", "variant": "action-list", "when": "预约主弹窗点『预约状态』→ 弹出列表（预约成功/预约失败/未预约）单选回填，见 examples/admin-order-list.html" },
+    { "scenario": "预约送货时间选择(管理端订单预约弹窗)", "variant": "time-picker", "when": "预约主弹窗点『预约送货时间』→ 弹出多列滚轮（日期/时/分/秒 4 列）回填，见 examples/admin-order-list.html" },
+    { "scenario": "修改车辆/司机(管理端调度单)", "variant": "form", "when": "调度单列表卡片点『修改车辆/司机』→ 底部表单面板录入 运输工具/车型/主司机/主司机电话/主司机名称 + sheet__footer 提交，见 examples/admin-dispatch-assign.html" }
   ],
   "variantSelection": "选型区分：选项少（约 ≤7）且带描述文字 → 动作面板列表(action-list)；值多/有序/纯枚举、需快速滚动定位 → 选择器滚轮(picker-wheel)；时间(时/分)或多维联动 → 时间选择(time-picker)。",
   "states": [

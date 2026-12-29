@@ -102,7 +102,25 @@ platform: 微信小程序（移动端）
 
 **用途**：业务方浏览 / 筛选 / 批量管理某一类单据。
 
-**组成**（从上到下）：状态栏(44) → 标题栏(44，带模块名 + 返回) → 搜索框(36) → Tab 状态分组(30，可选) → 单据卡片列表(卡片间距12) → 浮动按钮(可选，如「新建 / 批量派单」)。
+**组成**（从上到下）：**绿头筛选栏(list-header--admin)** → Tab 状态分组(可选) → 单据卡片列表(卡片间距12) → 底部批量操作固定栏(batch-bar，可选)。
+
+**绿头筛选栏（管理端列表页专属组件，与司机端列表页最大区别）**：管理端列表页头部是**绿色渐变头**（不是司机端内页的白底头），组件 slug=`list-header`（见 `components/list-header.json`）。结构：`.list-header--admin`（渐变容器）包住 `.statusbar.statusbar--light`(白字状态栏) + `.titlebar.titlebar--transparent`(透明底+白标题+返回+胶囊) + `.list-header--admin__search-row`(搜索框 + 排序 `sort_white_20px` + 筛选 `screen_white_20px`) + `.list-filter`(多个 `.list-filter__item` 白字下拉均分整行)。回单上传另有 `.list-header--admin__locate`(定位) / `.list-header--admin__pills`(胶囊筛选) / `.list-header--admin__sort`(最新排序)。成品见 `examples/admin-order-list.html`、`admin-waybill-list.html`、`admin-dispatch-list.html`、`admin-receipt-list.html`。**颜色/间距/圆角全部来自 token；Figma 标签蓝 #3491FA → `.tag--blue`(#165DFF)、紫 #833CF6 → `.tag--purple`(#722ED1)、橙 #FF7D00 → `.tag--orange` 归一。**
+
+**管理端列表卡片（4 类）**：订单/运单/调度单/回单卡片共用 `.card__select-row`(勾选头) + `.card__title-row`(客户名+状态标签) + `.card__kv-summary`(摘要双列) + `.card__info-box>.card__kv-grid`(灰底键值网格，短字段 `.card__kv` 50% / 长字段 `.card__kv--full` 100%) + `.card__footer`(管理动作)。订单卡片另有 `.card__appoint-bar`(预改约条)。字段集与动作见 §4 与 `card.json` 的「管理端卡片结构」。
+
+**底部批量操作固定栏**：`.batch-bar`（订单=批量取消审核/批量审核；运单=批量运单预/改约）。demo 模式用 `position:fixed` 收敛在 375px 手机框内。
+
+**绿头筛选栏的三种展开交互**（成品 `examples/admin-order-list.html` 内联 JS 演示，从绿头底部展开，蒙层 `rgba(0,0,0,0.6)`，触发按钮激活变深绿 `--primary-8`）：
+- **排序下拉**：点「排序」→ `.dropdown-panel`（最新/最早），`.dropdown-cell` 单选，选中项品牌绿加粗（`.dropdown-cell--active`）。
+- **绿头白字下拉**：点绿头任一 `.list-filter__item`（出库入库/执行组织等）→ `.dropdown-panel` 列表，选中绿字，当前下拉按钮变深绿（`.list-filter__item--active`）。**状态栏下方的所有下拉统一用这种形式。**
+- **筛选面板**：点「筛选」→ `.filter-panel`（**固定高 350px，内容超出面板内滚**），内含多个 `.filter-section`（日期/发运方式/类型/状态/标识/锁定/分配/预约/统仓），选项片 `.filter-chip` 选中变绿底白字（`.filter-chip--active`），底部固定 `.filter-actions`（重置 `.btn--clear` / 查询 `.btn--primary`）。
+
+**预约交互**（成品 `examples/admin-order-list.html` 内联 JS 演示，Figma 主弹窗 3446:76135 / 时间选择器 3446:77014 / 状态选择器 3453:78103）：**所有「预约」按钮**（卡片 `.card__appoint-btn`）均触发居中 `.dialog`（320px）主弹窗：
+- 主弹窗字段：**预约状态**（必填 `.dialog__field-required`，`.dialog__field-select` 点击弹底部列表）→ **预约送货时间**（`.dialog__field-select` 点击弹底部滚轮）→ **预约备注**（`.textarea` + `.textarea-counter` 计数 `0/50`）→ 整宽**提交**按钮（默认 disable 态 `opacity:0.4`，选过预约状态后激活）。选过 `.dialog__field-select` 的字段加 `--filled`（文字转深、边框转绿）。
+- **预约送货时间 / 预约状态两个底部选择器均复用 `.sheet` 组件**（底部上滑面板，不自造；见 `components/sheet.json`、ui.css `.sheet-*`），用 `XUI.openSheet('#id')` 打开、`XUI.closeSheet` 关闭：
+  - **预约送货时间** = `.sheet` 的 **time-picker 变体**：`.sheet__wheel` 多列滚轮（日期/时/分/秒 4 列 `.sheet__wheel-col`）+ `.sheet__wheel-band` 中间高亮带，选中项 `.sheet__wheel-item--active`。头部 `.sheet__cancel`「取消」/ `.sheet__title`「预约送货时间」/ `.sheet__confirm`「确认」。
+  - **预约状态** = `.sheet` 的 **action-list 变体**：`.sheet__option` 列表（预约成功/预约失败/未预约），单选 `.sheet__option--selected`，确认回填。
+- 回填：选中后对应 `.dialog__field-select` 加 `--filled` 并更新文案；预约状态选过后提交按钮激活。
 
 **卡片内容规则**（管理端专属，用司机端 `.card` + `.card__*` 拼装）：
 
@@ -133,23 +151,31 @@ platform: 微信小程序（移动端）
 
 > 每个模块都是「列表页 + 详情页 +（可选）弹窗」的组合，统一从金刚区首页进入。字段与按钮为规则约定，具体路由与复用底板见 `scenario-map-admin.json`。
 
-### 4.1 订单管理
+### 4.1 订单管理（成品：`admin-order-list` / `admin-order-detail`）
 
-- **列表页**：客户订单列表。卡片带 客户名称 / 订单号 / 收发货地址（`.tag--orange` 收货点）/ 货品概要 / 订单状态。动作：`详情`、`拆分调度`。
-- **详情页**：订单全量（客户信息、货品明细、地址、时效要求）+ 关联调度单列表。动作：`生成调度单`。
+- **列表页**（`examples/admin-order-list.html`，Figma 2586:67709）：绿头筛选栏(出库入库/全部场景/执行组织/物流) + 订单卡片列表 + 批量底栏(批量取消审核/批量审核)。
+- **订单卡片**：勾选头(直发绿标 + SAP单号 + 复制 + 未锁定) → 客户名 + 三色状态标签(蓝/橙/紫) → 摘要(路线 | 订单类型) → 灰底块(收货地址/订单号/创建/统仓/执行组织/件方重/承运商) → 预改约条(预约状态/时间 + 预约按钮) → 卡片动作 `锁定`·`修改地址`·`改转运`·`分单`·`审核`。
+- **列表页交互**：绿头「排序 / 出库入库下拉 / 筛选(350px 面板)」三种展开交互已并入 `admin-order-list.html`（见 §3.1）。
+- **预约交互**：卡片「预约」按钮 → 居中预约主弹窗（预约状态 + 预约送货时间 + 预约备注 + 提交），预约状态/送货时间点击分别弹底部列表/滚轮选择器，已并入 `admin-order-list.html`（见 §3.1 预约交互）。
+- **详情页**（`admin-order-detail.html`，Figma 2586:67408）：4 张卡——① 订单信息卡（勾选头 + 客户名 + 三标签 + 路线 + 灰底大块 12 字段：订单号/外部运单号/统仓/订单来源/订单类型/单据类型/服务类型/预约状态/预排转单日/创建时间/出入库/备注）② 件方重 +「发/签/拒/短/损」数量(拒短损用危险红) + 商品明细三列子表(商品分类/货品/发签拒短损数量) ③ 发货信息卡 ④ 收货信息卡；底部固定「修改地址」。
+- **卡片动作过多时**：收敛为 sheet 动作面板（复用 `sheet` 组件的动作面板变体，参考 `admin-dispatch-assign` 的 sheet 用法）。
 - Tab 分组建议：全部 / 待调度 / 调度中 / 已完成 / 异常。
 
-### 4.2 运单管理
+### 4.2 运单管理（成品：`admin-waybill-list` / `admin-waybill-detail`）
 
-- **列表页**：跨司机运单监管列表。卡片带 运单号（`.tag--blue`）/ 承运司机 + 车牌 / 起讫点 / 当前节点状态。动作：`详情`、`异常介入`。
-- **详情页**：运单轨迹 / 节点时间线（只读）+ 司机 / 车辆信息 + 货品。动作：`介入处理`、`联系司机`。
+- **列表页**（`examples/admin-waybill-list.html`，Figma 2632:78955）：绿头筛选栏(出库入库/分配状态/执行组织/物流) + 运单卡片列表 + 批量底栏(批量运单预/改约)。
+- **运单卡片**（较订单卡片简化：双标签、无预改约条）：勾选头(checkbox 三态：默认/选中/禁用) + 客户名 + 蓝橙双标签 → 摘要(运单号 | 订单类型) → 灰底块(订单号/调度单号/件方重/创建/上段运单状态/执行组织/承运商)。动作：`分派承运商`、`修改运单订单类型`、`一键回退`(随状态)。
+- **列表页交互**：排序 / 出库入库下拉 / 筛选(350px 面板) 三种展开交互**与订单管理完全相同**，已并入 `admin-waybill-list.html`（见 §3.1；筛选分组=日期/发运方式/运单状态/分配/预约）。
+- **详情页**（`admin-waybill-detail.html`，Figma 2645:41499）：与订单详情同构的卡片堆叠（复用 `admin-order-detail` 底板），5 张只读卡——① 运单信息卡（SAP 头含直发绿标 + SAP单号 + 复制 → 客户名 + 双标签(打开/2C) → 运单号|订单类型摘要 → 灰底 11 字段：订单号/调度单号/单据类型/上段运单状态/所属客户/物料组/预约状态/出入类型/预约时间/实际到库时间/创建时间）② 驾驶员信息（承运商/车牌号/运单驾驶员/运单手机号）③ 发货信息（出发地/联系人/联系电话/联系地址）④ 收货信息（目的地/联系人/联系电话/联系地址）⑤ 件/方/重 +「发/签/拒/短/损」(拒短损危险红) + 商品明细三列子表。**全只读、无底部动作栏**（页尾「没有更多」）。
 - Tab 分组建议：全部 / 待提货 / 运输中 / 待签收 / 已签收 / 异常。
 
-### 4.3 调度单管理
+### 4.3 调度单管理（成品：`admin-dispatch-list` / `admin-dispatch-detail` / `admin-dispatch-assign`）
 
-- **列表页**：调度单列表。卡片带 调度单号 / 关联订单 / 计划司机 + 车辆（未派则显示「待派单」）/ 货品 / 计划时间。动作：`派单`、`改派`、`详情`。
-- **派单 / 改派弹窗**：`.sheet` 选司机 + 选车辆（或 dialog 表单）；改派需备注原因。
-- **详情页**：调度单全量 + 关联运单列表 + 派发记录。
+- **列表页**（`examples/admin-dispatch-list.html`，Figma 2857:42780）：绿头筛选栏(执行组织 + 长文本组织名 2 下拉) + 调度单卡片列表。
+- **调度单卡片**：`dispatch-head`(橙『调度单』标 + 单号 + 复制 + 状态 tag) → 灰底块(运单执行组织/路线/目的地/配载方式/运输方式/创建时间/驾驶员/件方重/手机号/承运商/车牌号/承运商备注) → 展开收起 pill(`.card__toggle`) → 展开后**订单子表**(SAP单号/目的地/件方重 三列) → 动作 `生效`·`修改车辆/司机`(打开态) 或 `加单`·`取消生效`·`修改车辆/司机`(生效态)。展开用 `XUI.initExpand('.card__toggle-pill[data-expand-target]')`（**必须限定 `[data-expand-target]`，否则会误绑筛选面板的「收起」pill**）。
+- **列表页交互**：排序 / 执行组织下拉 / 筛选(350px 面板) 三种展开交互**与订单管理完全相同**，已并入 `admin-dispatch-list.html`（见 §3.1；筛选分组=日期/调度单状态/配载方式/运输方式）。
+- **修改车辆/司机弹窗**（`admin-dispatch-assign.html`，Figma 2867:10195）：卡片点「修改车辆/司机」→ **底部 `.sheet` 表单面板**（录入/选择类用 sheet 不用居中 dialog）。字段：运输工具（车牌号搜索）/ 车型（只读 `.input--disabled`，随车牌带出）/ 主司机（司机姓名搜索）/ 主司机电话号码 / 主司机名称，控件均用 `.input` + 页面级 `vehicle-form` 布局；两个搜索字段带 `search_gray_16px` 前置图标；底部 `.sheet__footer` 固定整宽「提交」。
+- **详情页**（`admin-dispatch-detail.html`，Figma 2869:45133）：与订单/运单详情同构的卡片堆叠，2 张只读卡——① 调度单信息卡（`dispatch-head` 橙「调度单」标 + 单号 + 复制 + 状态 tag → 灰底 14 字段：承运商/配载方式/运输方式/路线/出发地/目的地/车牌号/主驾驶员/主驾驶员手机/件方重/承运商备注/实际发货时间/实际到库时间/创建时间）② 件/方/重 +「发/签/拒/短/损」(拒短损危险红) + 商品明细三列子表。**全只读、无底部动作栏**（页尾「没有更多」）。
 - Tab 分组建议：全部 / 待派单 / 已派单 / 执行中 / 已完成。
 
 ### 4.4 签收管理
@@ -159,12 +185,14 @@ platform: 微信小程序（移动端）
 - **核验弹窗**：确认 / 驳回 + 备注（dialog）。
 - Tab 分组建议：全部 / 待核验 / 已确认 / 异常签收。
 
-### 4.5 回单上传
+### 4.5 回单上传（成品：`admin-receipt-select` / `admin-receipt-list`）
 
-- **列表页**：回单待办列表。卡片带 运单号 / 客户 / 回单类型 / 上传状态（待上传 / 已上传 / 待审核）。动作：`上传`、`详情`、`审核`。
-- **上传弹窗**：`uploader` 组件（本模块保留上传）；选择回单类型 + 上传照片 + 提交。
-- **详情页**：回单凭证预览 + 审核动作（通过 / 驳回 + 备注）。
-- Tab 分组建议：全部 / 待上传 / 待审核 / 已通过 / 已驳回。
+- **入口操作选择弹窗**（`examples/admin-receipt-select.html`，Figma 2891:47913）：点回单上传先弹居中 dialog 选单据类型（发货单/面单、集配发货单、调度单），三按钮深链到 `admin-receipt-list.html?doc=shipping/consolidate/dispatch` 预选对应 tab。
+- **列表页**（`admin-receipt-list.html`）：单据类型 doc-tabs（发货单/面单 Figma 2891:47981·48106 / 集配发货单 2891:46847·47194展开 / 调度单 2891:47413），页内 JS `switchDoc` 切三组卡片列表。**绿头顺序**：定位栏 → 执行组织/调度中心胶囊 → doc-tabs → 搜索框(确认)+盲传历史+最新。**盲传历史仅集配发货单/调度单 tab 显示，发货单/面单 tab 隐藏**（`switchDoc` 控制）。单据状态 Tab(全部/未上传影像/已上传影像)。
+- **发货单/面单卡片**：客户名 + 订单号绿标 → 灰底块(执行组织/调度单/下达时间/收货单位/联系人/联系电话/收货地址) → `.card__footer--between`(1单6件 + 上传按钮组)。未上传=`回单影像上传`·`验机照片上传`；已上传=`收回`(`.btn--light`) + 上传。
+- **集配发货单卡片**：客户名 + 调度单橙标 → 灰底块(运单执行组织/车牌号/收货单位/联系人/联系电话/收货地址/实际配车时间) → 居中展开 pill(`toggleConsolidate` 切展开态=商品汇总 + 每订单子表:订单号头+商品三列+已绑定照片/影像上传) → 底栏(共N单统计 + 回单影像上传)。另有 `.fab--lg`「上传回单/自动找单」。
+- **调度单卡片**：调度单橙标(无客户标题) → 灰底块(运单执行组织/车牌号/驾驶员/驾驶员手机绿字/目的地/实际配车时间) → 回单影像上传。
+- Tab 分组建议：全部 / 未上传影像 / 已上传影像。
 
 ### 4.6 拖车业务（管理端侧）
 
@@ -181,7 +209,7 @@ platform: 微信小程序（移动端）
 
 1. **先经端识别闸门判为管理端**（SKILL.md 闸门 0），再读本文件。
 2. **判页型**：管理端任何一屏落在 金刚区首页 / 列表页 / 详情页 / 弹窗 之一。
-3. **找底板**：因组件与司机端完全相同，先在 `examples/` 找同页型底板（首页→`admin-home`；功能选择页→`admin-trailer-hub`；列表→`demo-list` / `demo-trailer-*`；详情→`demo-trailer-detail`；弹窗→`demo-trailer-weighing` / `demo-trailer-reschedule` / `demo-interaction`），复制微调。
+3. **找底板**：先在 `examples/` 找**管理端自有成品页**（优先级高于司机端底板）：首页→`admin-home`；订单→`admin-order-list`/`admin-order-detail`；运单→`admin-waybill-list`/`admin-waybill-detail`；调度单→`admin-dispatch-list`/`admin-dispatch-detail`/`admin-dispatch-assign`；回单上传→`admin-receipt-select`/`admin-receipt-list`；拖车→`admin-trailer-hub`/`admin-trailer-list`/`admin-trailer-dispatch`/`admin-trailer-monitor`/`admin-trailer-node-detail`。仅签收管理/超期预警等**尚无自有成品页**的模块，才退回司机端底板（`demo-list` / `demo-trailer-detail` / `demo-trailer-weighing` / `demo-interaction`）复制微调。
 4. **换管理端内容**：把司机端「我执行」的字段 / 按钮换成管理端「谁 + 管理动作」（见 §0、§4）。
 5. **动作归属存疑就问**（SKILL.md 闸门 2）：页面级还是卡片级？是否需二次确认弹窗？
 6. **引用核心**：`ui.css` / `assets` 用本 references（相对原型路径回指，如 `../ui.css`）。

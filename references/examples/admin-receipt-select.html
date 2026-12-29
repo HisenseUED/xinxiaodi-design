@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>信小递管理端 - 回单上传·操作选择弹窗</title>
+<link rel="stylesheet" href="../ui.css">
+<style>
+html { background: #333333; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'PingFang SC', -apple-system, sans-serif; background: #F3F5F7; width: 375px; margin: 0 auto; min-height: 100vh; overflow-x: hidden; position: relative; }
+/* demo：静态展示弹层——ui.css 里 overlay 默认 display:none(靠JS打开)，这里显式打开。保留 ui.css 的 fixed+居中与 375px 收敛 */
+.dialog-overlay { display: flex; }
+/* 绿头（回单上传标题 + 单据类型 Tab 背景） */
+.demo-head { background: linear-gradient(90deg,#00B7AC 0%,#009B97 100%); height: 132px; }
+.doc-tabs { display: flex; align-items: center; padding: 0 16px; }
+.doc-tabs__item { flex: 1; text-align: center; padding: 8px; font-size: 16px; font-weight: 600; line-height: 24px; color: rgba(255,255,255,0.8); }
+.dialog__actions { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- 背景：绿头 + 标题栏 -->
+<div class="demo-head">
+  <div class="statusbar statusbar--light"><span class="statusbar__time">9:41</span><div class="statusbar__icons"><img src="../assets/icons/bar_status_white.svg" height="12" alt="status" /></div></div>
+  <div class="titlebar titlebar--transparent">
+    <button class="titlebar__back" onclick="location.href='admin-home.html'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 6L9 12L15 18" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <span class="titlebar__title">回单上传</span>
+    <span class="titlebar__right titlebar__capsule"><img src="../assets/icons/iPhoneX/miniapp/bar_navbar_transparent.svg" height="32" alt="miniapp" /></span>
+  </div>
+  <div class="doc-tabs">
+    <div class="doc-tabs__item">发货单/面单</div>
+    <div class="doc-tabs__item">集配发货单</div>
+    <div class="doc-tabs__item">调度单</div>
+  </div>
+</div>
+
+<!-- 操作选择弹窗（居中 dialog：选需要操作的单据） -->
+<div class="dialog-overlay dialog-overlay--visible">
+  <div class="dialog">
+    <span class="dialog__close" onclick="location.href='admin-receipt-list.html'"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2L10 10M10 2L2 10" stroke="#86909C" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+    <div class="dialog__title">请选择需要操作的单据</div>
+    <div class="dialog__actions">
+      <button class="btn btn--lg btn--primary" onclick="location.href='admin-receipt-list.html?doc=shipping'">发货单/面单</button>
+      <button class="btn btn--lg btn--primary" onclick="location.href='admin-receipt-list.html?doc=consolidate'">集配发货单</button>
+      <button class="btn btn--lg btn--primary" onclick="location.href='admin-receipt-list.html?doc=dispatch'">调度单</button>
+    </div>
+  </div>
+</div>
+
+<script src="../ui.js"></script>
+</body>
+</html>

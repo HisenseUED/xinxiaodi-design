@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>信小递管理端 - 调度单管理列表页</title>
+<link rel="stylesheet" href="../ui.css">
+<style>
+html { background: #333333; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'PingFang SC', -apple-system, sans-serif;
+  background: #F3F5F7;
+  width: 375px; margin: 0 auto; min-height: 100vh; overflow-x: hidden; position: relative;
+}
+.card-list { padding-bottom: 24px; }
+/* demo：交互弹层相对视口固定（否则会随文档一起滚）。手机框 375px 居中，用 fixed+居中收敛 */
+.dropdown-overlay { position: fixed; }
+.dropdown-panel,
+.filter-panel { position: fixed; left: 50%; transform: translateX(-50%); width: 375px; }
+/* 调度单头行：橙标 + 单号 + 复制 + 状态标签 */
+.dispatch-head { display: flex; align-items: center; gap: 4px; padding: 12px 16px 0; }
+.dispatch-head__no { font-size: 16px; font-weight: 600; color: #1D2129; line-height: 24px; }
+.dispatch-head__copy { width: 16px; height: 16px; cursor: pointer; }
+.dispatch-head .tag { margin-left: auto; }
+/* 展开后订单子表（三列：SAP / 目的地 / 件方重） */
+.suborder { padding: 0 16px 8px; }
+.suborder__head, .suborder__row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 10px; line-height: 14px; }
+.suborder__head { background: rgba(0,170,166,0.1); border-radius: 4px 4px 0 0; color: #86909C; font-weight: 500; }
+.suborder__body { background: #F2F3F5; border-radius: 0 0 4px 4px; }
+.suborder__row { border-top: 0.5px solid #E5E6EB; color: #86909C; }
+.suborder__row:first-child { border-top: none; }
+.suborder .c1 { width: 92px; flex-shrink: 0; color: #00AAA6; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+.suborder .c1 img { width: 16px; height: 16px; }
+.suborder .c2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suborder .c3 { width: 72px; flex-shrink: 0; }
+.load-hint { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 0 40px; }
+.load-hint .line { width: 16px; height: 0.5px; background: #C9CDD4; }
+.load-hint span { font-size: 12px; color: #C9CDD4; }
+.home-indicator { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #000; border-radius: 999px; z-index: 60; }
+</style>
+</head>
+<body>
+
+<!-- 绿头筛选栏（调度单：2 个下拉：执行组织 + 长文本组织名） -->
+<div class="list-header--admin">
+  <div class="statusbar statusbar--light">
+    <span class="statusbar__time">9:41</span>
+    <div class="statusbar__icons"><img src="../assets/icons/bar_status_white.svg" height="12" alt="status icons" /></div>
+  </div>
+  <div class="titlebar titlebar--transparent">
+    <button class="titlebar__back" onclick="navigateBack()" aria-label="返回">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 6L9 12L15 18" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <span class="titlebar__title">调度单管理</span>
+    <span class="titlebar__right titlebar__capsule"><img src="../assets/icons/iPhoneX/miniapp/bar_navbar_transparent.svg" height="32" alt="miniapp capsule" /></span>
+  </div>
+
+  <div class="list-header--admin__search-row">
+    <div class="searchbox">
+      <img class="searchbox__icon" src="../assets/icons/search_gray_16px.svg" alt="搜索" style="width:16px;height:16px;" />
+      <input class="searchbox__input" placeholder="空格可支持多SAP单号搜索" readonly onclick="location.href='demo-search.html'" style="cursor:pointer;" />
+      <div class="searchbox__filter-divider"></div>
+      <div class="searchbox__query"><span class="searchbox__query-text">查询</span></div>
+    </div>
+    <div class="searchbox__action" id="sortBtn" onclick="togglePanel('sort')"><img class="searchbox__action-icon" src="../assets/icons/sort_white_20px.svg" alt="" /><span class="searchbox__action-label" style="color:#fff;">排序</span></div>
+    <div class="searchbox__action" id="filterBtn" onclick="togglePanel('filter')"><img class="searchbox__action-icon" src="../assets/icons/screen_white_20px.svg" alt="" /><span class="searchbox__action-label" style="color:#fff;">筛选</span></div>
+  </div>
+
+  <div class="list-filter">
+    <div class="list-filter__item" id="orgBtn" onclick="togglePanel('org')"><span class="list-filter__label">执行组织</span><svg class="list-filter__caret" viewBox="0 0 12 12" fill="none"><path d="M3 5L6 8L9 5" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+    <div class="list-filter__item"><span class="list-filter__label">（商冷）中国邮政速递物流股份有限公司佛山市公司</span><svg class="list-filter__caret" viewBox="0 0 12 12" fill="none"><path d="M3 5L6 8L9 5" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+  </div>
+</div>
+
+<!-- ===== 交互弹层（排序 / 执行组织下拉 / 筛选面板；从绿头底部 186px 展开，与订单管理相同） ===== -->
+<div class="dropdown-overlay" id="ddOverlay" onclick="closePanel()"></div>
+
+<!-- 排序下拉 -->
+<div class="dropdown-panel" id="panel-sort" style="top:186px; display:none;">
+  <div class="dropdown-cell dropdown-cell--active" onclick="pickCell(this,'sort')">最新</div>
+  <div class="dropdown-cell" onclick="pickCell(this,'sort')">最早</div>
+</div>
+
+<!-- 执行组织下拉 -->
+<div class="dropdown-panel" id="panel-org" style="top:186px; display:none;">
+  <div class="dropdown-cell dropdown-cell--active" onclick="pickCell(this,'org')">全部执行组织</div>
+  <div class="dropdown-cell" onclick="pickCell(this,'org')">青岛调度中心</div>
+  <div class="dropdown-cell" onclick="pickCell(this,'org')">济南调度中心</div>
+  <div class="dropdown-cell" onclick="pickCell(this,'org')">烟台调度中心</div>
+</div>
+
+<!-- 筛选面板（350px 外框：可滚内容区 + 底部固定重置/查询） -->
+<div class="filter-panel" id="panel-filter" style="top:186px; display:none;">
+ <div class="filter-panel__body">
+  <div class="filter-section">
+    <div class="filter-section__title">日期</div>
+    <div class="filter-chips" style="gap:8px; align-items:center;">
+      <div class="filter-select">请选择<svg class="list-filter__caret" viewBox="0 0 12 12" fill="none"><path d="M3 5L6 8L9 5" stroke="#1D2129" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+      <span style="font-size:14px;color:#1D2129;">至</span>
+      <div class="filter-select">请选择<svg class="list-filter__caret" viewBox="0 0 12 12" fill="none"><path d="M3 5L6 8L9 5" stroke="#1D2129" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+    </div>
+  </div>
+  <div class="filter-section">
+    <div class="filter-section__title">调度单状态</div>
+    <div class="filter-chips">
+      <div class="filter-chip filter-chip--active" onclick="toggleChip(this)">打开</div>
+      <div class="filter-chip" onclick="toggleChip(this)">生效</div>
+      <div class="filter-chip" onclick="toggleChip(this)">在途</div>
+      <div class="filter-chip" onclick="toggleChip(this)">已完成</div>
+      <div class="filter-chip" onclick="toggleChip(this)">已取消</div>
+    </div>
+  </div>
+  <div class="filter-section">
+    <div class="filter-section__title">配载方式</div>
+    <div class="filter-chips">
+      <div class="filter-chip" onclick="toggleChip(this)">整车</div>
+      <div class="filter-chip" onclick="toggleChip(this)">零担</div>
+    </div>
+  </div>
+  <div class="filter-section">
+    <div class="filter-section__title">运输方式</div>
+    <div class="filter-chips">
+      <div class="filter-chip" onclick="toggleChip(this)">汽运</div>
+      <div class="filter-chip" onclick="toggleChip(this)">铁运</div>
+      <div class="filter-chip" onclick="toggleChip(this)">海运</div>
+      <div class="filter-chip" onclick="toggleChip(this)">空运</div>
+    </div>
+  </div>
+  <div class="filter-collapse"><div class="card__toggle-pill" onclick="closePanel()"><span>收起</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 7L6 4L9 7" stroke="#1D2129" stroke-width="1.2" stroke-linecap="round"/></svg></div></div>
+ </div><!-- /.filter-panel__body -->
+  <div class="filter-actions">
+    <button class="btn btn--lg btn--clear" onclick="resetFilter()">重置</button>
+    <button class="btn btn--lg btn--primary" onclick="applyFilter()">查询</button>
+  </div>
+</div>
+
+<!-- 调度单卡片列表 -->
+<div class="card-list">
+
+  <!-- 调度单卡片 1：打开态，未展开 -->
+  <div class="card">
+    <div class="dispatch-head">
+      <span class="card__flag" style="background:var(--orange);">调度单</span>
+      <span class="dispatch-head__no">D23102702599</span>
+      <img class="dispatch-head__copy" src="../assets/icons/copy_16px.svg" alt="复制" />
+      <span class="tag tag--blue">打开</span>
+    </div>
+    <div class="card__info-box" style="margin:8px 16px 0;">
+      <div class="card__kv-grid">
+        <div class="card__kv card__kv--full"><span class="card__kv-label">运单执行组织</span><span class="card__kv-value">青岛调度中心/济南调度中心/烟台调度中心</span></div>
+        <div class="card__kv"><span class="card__kv-label">路线</span><span class="card__kv-value">济南至青岛</span></div>
+        <div class="card__kv"><span class="card__kv-label">目的地</span><span class="card__kv-value">海信大厦</span></div>
+        <div class="card__kv"><span class="card__kv-label">配载方式</span><span class="card__kv-value">整车</span></div>
+        <div class="card__kv"><span class="card__kv-label">运输方式</span><span class="card__kv-value">汽运</span></div>
+        <div class="card__kv"><span class="card__kv-label">创建时间</span><span class="card__kv-value">2023-12-19 09:00:00</span></div>
+        <div class="card__kv"><span class="card__kv-label">驾驶员</span><span class="card__kv-value">小王</span></div>
+        <div class="card__kv"><span class="card__kv-label">件/方/重</span><span class="card__kv-value">9/888/88</span></div>
+        <div class="card__kv"><span class="card__kv-label">手机号</span><span class="card__kv-value">1321119877</span></div>
+        <div class="card__kv"><span class="card__kv-label">承运商</span><span class="card__kv-value">中远1</span></div>
+        <div class="card__kv"><span class="card__kv-label">车牌号</span><span class="card__kv-value">鲁B12345</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">承运商备注</span><span class="card__kv-value">河南郑州市管城回族区经济开发区潮河街道滨河国际新城华夏大道与经南九，限制50个字，超出字数用省略号展示...</span></div>
+      </div>
+    </div>
+    <div class="card__toggle">
+      <div class="card__toggle-pill" data-expand-target="suborder-1"><span>展开</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 5L6 8L9 5" stroke="#1D2129" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+    </div>
+    <div class="card__orders" id="suborder-1" style="display:none;">
+      <div class="suborder">
+        <div class="suborder__head"><span class="c1" style="color:#86909C;font-weight:500;">SAP单号</span><span class="c2">目的地</span><span class="c3">件/方/重</span></div>
+        <div class="suborder__body">
+          <div class="suborder__row"><span class="c1">010256000001<img src="../assets/icons/copy_16px.svg" alt="复制" /></span><span class="c2">平度仓储中心</span><span class="c3">999\999\999</span></div>
+          <div class="suborder__row"><span class="c1">010256000002<img src="../assets/icons/copy_16px.svg" alt="复制" /></span><span class="c2">京东POP</span><span class="c3">9\0\0</span></div>
+          <div class="suborder__row"><span class="c1">010256000001<img src="../assets/icons/copy_16px.svg" alt="复制" /></span><span class="c2">平度仓储中心平度仓储中心</span><span class="c3">999\999\999</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card__footer">
+      <button class="btn btn--sm btn--primary">生效</button>
+      <button class="btn btn--sm btn--primary" onclick="location.href='admin-dispatch-assign.html'">修改车辆/司机</button>
+    </div>
+  </div>
+
+  <!-- 调度单卡片 2：生效态 -->
+  <div class="card">
+    <div class="dispatch-head">
+      <span class="card__flag" style="background:var(--orange);">调度单</span>
+      <span class="dispatch-head__no">D23102702599</span>
+      <img class="dispatch-head__copy" src="../assets/icons/copy_16px.svg" alt="复制" />
+      <span class="tag tag--blue">生效</span>
+    </div>
+    <div class="card__info-box" style="margin:8px 16px 0;">
+      <div class="card__kv-grid">
+        <div class="card__kv card__kv--full"><span class="card__kv-label">运单执行组织</span><span class="card__kv-value">青岛调度中心/济南调度中心/烟台调度中心</span></div>
+        <div class="card__kv"><span class="card__kv-label">路线</span><span class="card__kv-value">济南至青岛</span></div>
+        <div class="card__kv"><span class="card__kv-label">目的地</span><span class="card__kv-value">海信大厦</span></div>
+        <div class="card__kv"><span class="card__kv-label">配载方式</span><span class="card__kv-value">整车</span></div>
+        <div class="card__kv"><span class="card__kv-label">运输方式</span><span class="card__kv-value">汽运</span></div>
+        <div class="card__kv"><span class="card__kv-label">创建时间</span><span class="card__kv-value">2023-12-19 09:00:00</span></div>
+        <div class="card__kv"><span class="card__kv-label">驾驶员</span><span class="card__kv-value">小王</span></div>
+        <div class="card__kv"><span class="card__kv-label">件/方/重</span><span class="card__kv-value">9/888/88</span></div>
+        <div class="card__kv"><span class="card__kv-label">手机号</span><span class="card__kv-value">1321119877</span></div>
+        <div class="card__kv"><span class="card__kv-label">承运商</span><span class="card__kv-value">中远1</span></div>
+        <div class="card__kv"><span class="card__kv-label">车牌号</span><span class="card__kv-value">鲁B12345</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">承运商备注</span><span class="card__kv-value">河南郑州市管城回族区经济开发区潮河街道滨河国际新城华夏大道与经南九，限制50个字，超出字数用省略号展示...</span></div>
+      </div>
+    </div>
+    <div class="card__toggle">
+      <div class="card__toggle-pill card__toggle-pill--open" data-expand-target="suborder-2"><span>收起</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 5L6 8L9 5" stroke="#1D2129" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+    </div>
+    <div class="card__orders card__orders--visible" id="suborder-2" style="display:block;">
+      <div class="suborder">
+        <div class="suborder__head"><span class="c1" style="color:#86909C;font-weight:500;">SAP单号</span><span class="c2">目的地</span><span class="c3">件/方/重</span></div>
+        <div class="suborder__body">
+          <div class="suborder__row"><span class="c1">010256000001<img src="../assets/icons/copy_16px.svg" alt="复制" /></span><span class="c2">平度仓储中心</span><span class="c3">999\999\999</span></div>
+          <div class="suborder__row"><span class="c1">010256000002<img src="../assets/icons/copy_16px.svg" alt="复制" /></span><span class="c2">京东POP</span><span class="c3">9\0\0</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="card__footer">
+      <button class="btn btn--sm btn--primary">加单</button>
+      <button class="btn btn--sm btn--primary">取消生效</button>
+      <button class="btn btn--sm btn--primary" onclick="location.href='admin-dispatch-assign.html'">修改车辆/司机</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="load-hint"><div class="line"></div><span>没有更多</span><div class="line"></div></div>
+
+<div class="home-indicator"></div>
+
+<script src="../ui.js"></script>
+<script>
+function navigateBack() {
+  if (window.parent !== window) { window.parent.postMessage({ action: 'navigate', target: 'page-admin-home' }, '*'); }
+  else { window.location.href = 'admin-home.html'; }
+}
+
+// ===== 交互弹层：排序 / 执行组织下拉 / 筛选面板（与订单管理相同） =====
+var PANELS = { sort: 'panel-sort', org: 'panel-org', filter: 'panel-filter' };
+var TRIGGERS = { sort: 'sortBtn', filter: 'filterBtn', org: 'orgBtn' };
+var openKey = null;
+
+function closePanel() {
+  Object.keys(PANELS).forEach(function (k) {
+    var p = document.getElementById(PANELS[k]); if (p) p.style.display = 'none';
+  });
+  Object.keys(TRIGGERS).forEach(function (k) {
+    var t = document.getElementById(TRIGGERS[k]);
+    if (t) t.classList.remove('list-filter__item--active', 'searchbox__action--active');
+  });
+  document.getElementById('ddOverlay').classList.remove('dropdown-overlay--visible');
+  openKey = null;
+}
+
+function togglePanel(key) {
+  if (openKey === key) { closePanel(); return; }
+  closePanel();
+  var p = document.getElementById(PANELS[key]); if (p) p.style.display = 'block';
+  document.getElementById('ddOverlay').classList.add('dropdown-overlay--visible');
+  var t = document.getElementById(TRIGGERS[key]);
+  if (t) t.classList.add(key === 'org' ? 'list-filter__item--active' : 'searchbox__action--active');
+  openKey = key;
+}
+
+function pickCell(el, key) {
+  var panel = document.getElementById(PANELS[key]);
+  panel.querySelectorAll('.dropdown-cell').forEach(function (c) { c.classList.remove('dropdown-cell--active'); });
+  el.classList.add('dropdown-cell--active');
+  closePanel();
+}
+
+function toggleChip(el) { el.classList.toggle('filter-chip--active'); }
+
+function resetFilter() {
+  document.querySelectorAll('#panel-filter .filter-chip--active').forEach(function (c) {
+    c.classList.remove('filter-chip--active');
+  });
+}
+
+function applyFilter() {
+  var picked = Array.prototype.map.call(
+    document.querySelectorAll('#panel-filter .filter-chip--active'),
+    function (c) { return c.textContent.trim(); }
+  );
+  var tip = picked.length ? ('已按条件查询：' + picked.join('、')) : '已查询（未选筛选条件）';
+  if (window.XUI && XUI.toast) { XUI.toast(tip); } else { alert(tip); }
+  closePanel();
+}
+
+// 仅卡片展开 pill（带 data-expand-target）绑定展开/收起，排除筛选面板的「收起」pill
+if (window.XUI && XUI.initExpand) { XUI.initExpand('.card__toggle-pill[data-expand-target]'); }
+</script>
+</body>
+</html>

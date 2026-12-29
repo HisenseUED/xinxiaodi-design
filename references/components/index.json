@@ -41,8 +41,8 @@
       "slug": "card",
       "name": "卡片 Card",
       "confidence": "high",
-      "variantCount": 4,
-      "description": "运单卡片/签收卡片/物流卡片/按钮组卡片"
+      "variantCount": 8,
+      "description": "司机端：运单卡片/拖车业务卡片/签收卡片/物流卡片；管理端：订单卡片/运单卡片/调度单卡片/回单卡片（均含勾选头+标题标签+kv-grid灰底块+管理动作）"
     },
     {
       "slug": "tab",
@@ -113,6 +113,13 @@
       "confidence": "high",
       "variantCount": 3,
       "description": "表单级底部上滑面板（头部 取消/标题/确认，最高536px超出滚动）：动作面板(列表选择)/选择器(单列滚轮)/时间选择(多列滚轮)"
+    },
+    {
+      "slug": "list-header",
+      "name": "管理端列表页绿头筛选栏 Admin List Header",
+      "confidence": "high",
+      "variantCount": 2,
+      "description": "管理端列表页专属绿色渐变头部：状态栏+标题栏+搜索框行(排序/筛选)+筛选下拉/胶囊行。管理端列表页与司机端最大视觉区别（绿头+多筛选）。含三种展开交互：排序下拉/绿头白字下拉/筛选面板(固定350px内滚)"
     }
   ]
 }

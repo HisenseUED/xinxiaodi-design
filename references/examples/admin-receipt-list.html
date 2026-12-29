@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>信小递管理端 - 回单上传列表页</title>
+<link rel="stylesheet" href="../ui.css">
+<style>
+html { background: #333333; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'PingFang SC', -apple-system, sans-serif;
+  background: #F3F5F7;
+  width: 375px; margin: 0 auto; min-height: 100vh; overflow-x: hidden; position: relative;
+}
+/* 顶部单据类型切换 Tab（发货单/面单·集配发货单·调度单，绿头内白字下划线） */
+.doc-tabs { display: flex; align-items: center; padding: 0 16px; }
+.doc-tabs__item { flex: 1; text-align: center; padding: 8px; font-size: 16px; font-weight: 600; line-height: 24px; color: rgba(255,255,255,0.8); cursor: pointer; }
+.doc-tabs__item--active { color: #FFFFFF; }
+/* 单据状态 Tab 行（全部/未上传影像/已上传影像）用组件 .tabs/.tab-item */
+.status-tabs { padding: 8px 16px 0; }
+.card-list { padding-top: 12px; padding-bottom: 24px; }
+/* 绿头搜索行白字文本按钮（盲传历史）——三个 doc-tab 共用绿头，故所有 tab 均显示 */
+.receipt-head-action { flex-shrink: 0; padding: 2px 8px; font-size: 12px; color: #FFFFFF; line-height: 20px; cursor: pointer; white-space: nowrap; }
+.list-header--admin__search-row .list-header--admin__sort { flex-shrink: 0; }
+/* 集配发货单卡片：展开 pill 居中单独一行（在灰底块与底栏之间） */
+.receipt-expand { display: flex; justify-content: center; padding: 12px 0 0; }
+/* 集配发货单卡片底部统计条（底栏左侧「共N单…」，与右侧上传按钮同一行） */
+.receipt-stats { display: flex; font-size: 12px; font-weight: 500; color: #7C8492; line-height: 18px; }
+.receipt-stats b { color: #1D2129; font-weight: 500; }
+/* 集配发货单展开态：商品汇总 pill + 每订单子表 */
+.consolidate-expand { padding: 8px 16px 0; }
+.goods-summary { background: #F3F5F7; border-radius: 4px; padding: 2px 4px; font-size: 10px; color: #7C8492; line-height: 14px; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suborder-group { border-radius: 4px; overflow: hidden; margin-top: 8px; }
+.suborder-group__head { display: flex; gap: 8px; align-items: center; height: 34px; padding: 0 12px; background: rgba(0,170,166,0.1); font-size: 12px; font-weight: 500; color: #7C8492; line-height: 18px; border-bottom: 0.5px solid #E5E6EB; }
+.suborder-group__body { background: #F3F5F7; padding: 16px 12px; }
+.suborder-group__row { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #7C8492; line-height: 20px; }
+.suborder-group__row + .suborder-group__row { border-top: 0.5px solid #E5E6EB; padding-top: 8px; margin-top: 8px; }
+.suborder-group__row .g1 { width: 50px; flex-shrink: 0; }
+.suborder-group__row .g2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suborder-group__row .g3 { width: 36px; flex-shrink: 0; text-align: right; }
+.suborder-group__foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: 34px; padding: 0 12px; background: rgba(0,170,166,0.1); }
+.suborder-group__bound { font-size: 10px; font-weight: 500; color: #EE0A24; line-height: 14px; }
+.suborder-group__upload { background: #00AAA6; color: #FFFFFF; font-size: 10px; line-height: 14px; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+.load-hint { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 0 40px; }
+.load-hint .line { width: 16px; height: 0.5px; background: #C9CDD4; }
+.load-hint span { font-size: 12px; color: #C9CDD4; }
+.home-indicator { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: #000; border-radius: 999px; z-index: 60; }
+</style>
+</head>
+<body>
+
+<!-- 绿头筛选栏（回单上传：单据类型Tab + 定位 + 搜索(确认) + 排序 + 胶囊筛选） -->
+<div class="list-header--admin">
+  <div class="statusbar statusbar--light">
+    <span class="statusbar__time">9:41</span>
+    <div class="statusbar__icons"><img src="../assets/icons/bar_status_white.svg" height="12" alt="status icons" /></div>
+  </div>
+  <div class="titlebar titlebar--transparent">
+    <button class="titlebar__back" onclick="navigateBack()" aria-label="返回">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 6L9 12L15 18" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <span class="titlebar__title">回单上传</span>
+    <span class="titlebar__right titlebar__capsule"><img src="../assets/icons/iPhoneX/miniapp/bar_navbar_transparent.svg" height="32" alt="miniapp capsule" /></span>
+  </div>
+
+  <!-- 定位栏（紧跟标题栏下方） -->
+  <div class="list-header--admin__locate">
+    <img src="../assets/icons/position_white_16px.svg" alt="定位" />
+    <span>山东省青岛市市南区江西路11号山东省青岛市市南区江西路11号</span>
+  </div>
+
+  <!-- 胶囊筛选（执行组织 / 青岛调度中心） -->
+  <div class="list-header--admin__pills">
+    <div class="list-filter-pill"><span>执行组织</span><svg class="list-filter__caret" viewBox="0 0 12 12" fill="none"><path d="M3 5L6 8L9 5" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+    <div class="list-filter-pill"><span>青岛调度中心</span><svg class="list-filter__caret" viewBox="0 0 12 12" fill="none"><path d="M3 5L6 8L9 5" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+  </div>
+
+  <!-- 单据类型切换 Tab -->
+  <div class="doc-tabs">
+    <div class="doc-tabs__item doc-tabs__item--active" data-doc="shipping" onclick="switchDoc('shipping')">发货单/面单</div>
+    <div class="doc-tabs__item" data-doc="consolidate" onclick="switchDoc('consolidate')">集配发货单</div>
+    <div class="doc-tabs__item" data-doc="dispatch" onclick="switchDoc('dispatch')">调度单</div>
+  </div>
+
+  <!-- 搜索框行：搜索框(确认) + 盲传历史 + 最新排序 -->
+  <div class="list-header--admin__search-row">
+    <div class="searchbox">
+      <img class="searchbox__icon" src="../assets/icons/search_gray_16px.svg" alt="搜索" style="width:16px;height:16px;" />
+      <input class="searchbox__input" placeholder="订单/调度单号" readonly onclick="location.href='demo-search.html'" style="cursor:pointer;" />
+      <div class="searchbox__filter-divider"></div>
+      <div class="searchbox__query"><span class="searchbox__query-text">确认</span></div>
+    </div>
+    <div class="receipt-head-action" id="blindHistoryBtn">盲传历史</div>
+    <div class="list-header--admin__sort"><span>最新</span><svg class="list-filter__caret" viewBox="0 0 12 12" fill="none"><path d="M3 5L6 8L9 5" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+  </div>
+</div>
+
+<!-- 单据状态 Tab -->
+<div class="status-tabs">
+  <div class="tabs">
+    <div class="tab-item">全部</div>
+    <div class="tab-item tab-item--active">未上传影像</div>
+    <div class="tab-item">已上传影像</div>
+  </div>
+</div>
+
+<!-- ============ 发货单/面单 ============ -->
+<div class="card-list" id="doc-shipping">
+
+  <!-- 未上传影像态 -->
+  <div class="card">
+    <div class="card__title-row"><span class="card__title">青岛顺丰青岛顺丰青岛顺丰青岛顺丰</span></div>
+    <div class="card__select-row" style="padding-top:4px;">
+      <div class="card__select-main"><span class="card__flag">订单号</span><span class="card__select-sap">EJF5FXS2600191212RBWYWQH</span></div>
+    </div>
+    <div class="card__info-box" style="margin:8px 16px 0;">
+      <div class="card__kv-grid">
+        <div class="card__kv card__kv--full"><span class="card__kv-label">执行组织</span><span class="card__kv-value">青岛调度中心</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">调度单</span><span class="card__kv-value">D22110100291</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">下达时间</span><span class="card__kv-value">2023/01/01 00:00</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">收货单位</span><span class="card__kv-value">沈阳市苏家屯区金兆岩家用电器商店</span></div>
+        <div class="card__kv"><span class="card__kv-label">联系人</span><span class="card__kv-value">郭雪婷</span></div>
+        <div class="card__kv"><span class="card__kv-label">联系电话</span><span class="card__kv-value">18561333365</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">收货地址</span><span class="card__kv-value">河南郑州市管城回族区经济开发区潮河街道滨河国际新城华夏大道与经南九路交汇处西北角往南中海天悦府7号楼1903</span></div>
+      </div>
+    </div>
+    <div class="card__footer card__footer--between">
+      <span class="card__stats">1单6件</span>
+      <div class="card__actions">
+        <button class="btn btn--sm btn--primary">回单影像上传</button>
+        <button class="btn btn--sm btn--primary">验机照片上传</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 已上传影像态：收回（浅色）+ 上传按钮 -->
+  <div class="card">
+    <div class="card__title-row"><span class="card__title">青岛顺丰青岛顺丰青岛顺丰青岛顺丰</span></div>
+    <div class="card__select-row" style="padding-top:4px;">
+      <div class="card__select-main"><span class="card__flag">订单号</span><span class="card__select-sap">EJF5FXS2600191212RBWYWQH</span></div>
+    </div>
+    <div class="card__info-box" style="margin:8px 16px 0;">
+      <div class="card__kv-grid">
+        <div class="card__kv card__kv--full"><span class="card__kv-label">执行组织</span><span class="card__kv-value">青岛调度中心</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">调度单</span><span class="card__kv-value">D22110100291</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">下达时间</span><span class="card__kv-value">2023/01/01 00:00</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">收货单位</span><span class="card__kv-value">沈阳市苏家屯区金兆岩家用电器商店</span></div>
+        <div class="card__kv"><span class="card__kv-label">联系人</span><span class="card__kv-value">郭雪婷</span></div>
+        <div class="card__kv"><span class="card__kv-label">联系电话</span><span class="card__kv-value">18561333365</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">收货地址</span><span class="card__kv-value">河南郑州市管城回族区经济开发区潮河街道滨河国际新城华夏大道与经南九路交汇处西北角往南中海天悦府7号楼1903</span></div>
+      </div>
+    </div>
+    <div class="card__footer card__footer--between">
+      <span class="card__stats">1单6件</span>
+      <div class="card__actions">
+        <button class="btn btn--sm btn--light">收回</button>
+        <button class="btn btn--sm btn--primary">回单影像上传</button>
+        <button class="btn btn--sm btn--primary">验机照片上传</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="load-hint"><div class="line"></div><span>已加载90天内全部</span><div class="line"></div></div>
+</div>
+
+<!-- ============ 集配发货单 ============ -->
+<div class="card-list" id="doc-consolidate" style="display:none;">
+
+  <!-- 待上传态（共9单，待上传9单） -->
+  <div class="card">
+    <div class="card__title-row"><span class="card__title">青岛顺丰青岛顺丰青岛顺丰青岛顺丰</span></div>
+    <div class="card__select-row" style="padding-top:4px;">
+      <div class="card__select-main"><span class="card__flag" style="background:var(--orange);">调度单</span><span class="card__select-sap">D0000001</span></div>
+    </div>
+    <div class="card__info-box" style="margin:8px 16px 0;">
+      <div class="card__kv-grid">
+        <div class="card__kv card__kv--full"><span class="card__kv-label">运单执行组织</span><span class="card__kv-value">青岛调度中心/济南调度中心</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">车牌号</span><span class="card__kv-value">鲁URT861</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">收货单位</span><span class="card__kv-value">沈阳市苏家屯区金兆岩家用电器商店</span></div>
+        <div class="card__kv"><span class="card__kv-label">联系人</span><span class="card__kv-value">郭雪婷</span></div>
+        <div class="card__kv"><span class="card__kv-label">联系电话</span><span class="card__kv-value">18561333365</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">收货地址</span><span class="card__kv-value">河南郑州市管城回族区经济开发区潮河街道滨河国际新城华夏大道与经南九路交汇处西北角往南90000000000000米中海天悦府7号楼1903</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">实际配车时间</span><span class="card__kv-value">2023-09-01 09:00:00</span></div>
+      </div>
+    </div>
+    <!-- 展开态内容：商品汇总 + 每订单子表（默认隐藏，点展开 pill 显示） -->
+    <div class="consolidate-expand" id="consolidate-expand-1" style="display:none;">
+      <div class="goods-summary">海信空调110件，电视99件，冰箱88件，洗衣机997件，科龙空</div>
+      <div class="goods-summary">调9999件，容冰箱999件，海信空调110件，电视99件，冰箱88件，洗衣机997件,科龙空调999件,容</div>
+
+      <!-- 订单 1：已绑定照片 -->
+      <div class="suborder-group">
+        <div class="suborder-group__head"><span>订单号</span><span>DC20134562108090005</span></div>
+        <div class="suborder-group__body">
+          <div class="suborder-group__row"><span class="g1">科龙空调</span><span class="g2">HZ.冰箱.BCD-252WYK1DPUJ-FL22</span><span class="g3">99999</span></div>
+          <div class="suborder-group__row"><span class="g1">冰箱</span><span class="g2">HZ.冰箱.BCD-252WYK1DPUJ-FL22.FL22.FL22.爵士灰爵士灰...</span><span class="g3">99</span></div>
+        </div>
+        <div class="suborder-group__foot"><span class="suborder-group__bound">已绑定照片</span><span class="suborder-group__upload">影像上传</span></div>
+      </div>
+
+      <!-- 订单 2：未绑定 -->
+      <div class="suborder-group">
+        <div class="suborder-group__head"><span>订单号</span><span>DC20134562108090005</span></div>
+        <div class="suborder-group__body">
+          <div class="suborder-group__row"><span class="g1">科龙空调</span><span class="g2">HZ.冰箱.BCD-252WYK1DPUJ-FL22</span><span class="g3">99999</span></div>
+          <div class="suborder-group__row"><span class="g1">冰箱</span><span class="g2">HZ.冰箱.BCD-252WYK1DPUJ-FL22.FL22.FL22.爵士灰爵士灰...</span><span class="g3">99</span></div>
+        </div>
+        <div class="suborder-group__foot"><span class="suborder-group__upload">影像上传</span></div>
+      </div>
+    </div>
+    <div class="receipt-expand"><div class="card__toggle-pill" onclick="toggleConsolidate(this,'consolidate-expand-1')"><span>展开</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 5L6 8L9 5" stroke="#1D2129" stroke-width="1.2" stroke-linecap="round"/></svg></div></div>
+    <div class="card__footer card__footer--between">
+      <div class="receipt-stats"><span>共<b>9</b>单</span>&nbsp;&nbsp;<span>待上传<b>9</b>单</span></div>
+      <button class="btn btn--sm btn--primary">回单影像上传</button>
+    </div>
+  </div>
+
+  <!-- 部分上传态（共9单，已上传3单,待上传6单） -->
+  <div class="card">
+    <div class="card__title-row"><span class="card__title">青岛顺丰青岛顺丰青岛顺丰青岛顺丰</span></div>
+    <div class="card__select-row" style="padding-top:4px;">
+      <div class="card__select-main"><span class="card__flag" style="background:var(--orange);">调度单</span><span class="card__select-sap">D0000001</span></div>
+    </div>
+    <div class="card__info-box" style="margin:8px 16px 0;">
+      <div class="card__kv-grid">
+        <div class="card__kv card__kv--full"><span class="card__kv-label">运单执行组织</span><span class="card__kv-value">青岛调度中心/济南调度中心</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">车牌号</span><span class="card__kv-value">鲁URT861</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">收货单位</span><span class="card__kv-value">沈阳市苏家屯区金兆岩家用电器商店</span></div>
+        <div class="card__kv"><span class="card__kv-label">联系人</span><span class="card__kv-value">郭雪婷</span></div>
+        <div class="card__kv"><span class="card__kv-label">联系电话</span><span class="card__kv-value">18561333365</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">收货地址</span><span class="card__kv-value">河南郑州市管城回族区经济开发区潮河街道滨河国际新城华夏大道与经南九路交汇处西北角往南90000000000000米中海天悦府7号楼1903</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">实际配车时间</span><span class="card__kv-value">2023-09-01 09:00:00</span></div>
+      </div>
+    </div>
+    <div class="receipt-expand"><div class="card__toggle-pill"><span>展开</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 5L6 8L9 5" stroke="#1D2129" stroke-width="1.2" stroke-linecap="round"/></svg></div></div>
+    <div class="card__footer card__footer--between">
+      <div class="receipt-stats"><span>共<b>9</b>单</span>&nbsp;&nbsp;<span>已上传<b>3</b>单,待上传<b>6</b>单</span></div>
+      <button class="btn btn--sm btn--primary">回单影像上传</button>
+    </div>
+  </div>
+
+  <!-- 全部上传态（共9单，已全部上传） -->
+  <div class="card">
+    <div class="card__title-row"><span class="card__title">青岛顺丰青岛顺丰青岛顺丰青岛顺丰</span></div>
+    <div class="card__select-row" style="padding-top:4px;">
+      <div class="card__select-main"><span class="card__flag" style="background:var(--orange);">调度单</span><span class="card__select-sap">D0000001</span></div>
+    </div>
+    <div class="card__info-box" style="margin:8px 16px 0;">
+      <div class="card__kv-grid">
+        <div class="card__kv card__kv--full"><span class="card__kv-label">运单执行组织</span><span class="card__kv-value">青岛调度中心/济南调度中心</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">车牌号</span><span class="card__kv-value">鲁URT861</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">收货单位</span><span class="card__kv-value">沈阳市苏家屯区金兆岩家用电器商店</span></div>
+        <div class="card__kv"><span class="card__kv-label">联系人</span><span class="card__kv-value">郭雪婷</span></div>
+        <div class="card__kv"><span class="card__kv-label">联系电话</span><span class="card__kv-value">18561333365</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">收货地址</span><span class="card__kv-value">河南郑州市管城回族区经济开发区潮河街道滨河国际新城华夏大道与经南九路交汇处西北角往南90000000000000米中海天悦府7号楼1903</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">实际配车时间</span><span class="card__kv-value">2023-09-01 09:00:00</span></div>
+      </div>
+    </div>
+    <div class="receipt-expand"><div class="card__toggle-pill"><span>展开</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 5L6 8L9 5" stroke="#1D2129" stroke-width="1.2" stroke-linecap="round"/></svg></div></div>
+    <div class="card__footer card__footer--between">
+      <div class="receipt-stats"><span>共<b>9</b>单</span>&nbsp;&nbsp;<span>已全部上传</span></div>
+      <button class="btn btn--sm btn--primary">回单影像上传</button>
+    </div>
+  </div>
+
+  <div class="load-hint"><div class="line"></div><span>已加载90天内全部</span><div class="line"></div></div>
+</div>
+
+<!-- ============ 调度单 ============ -->
+<div class="card-list" id="doc-dispatch" style="display:none;">
+
+  <div class="card">
+    <div class="card__select-row">
+      <div class="card__select-main"><span class="card__flag" style="background:var(--orange);">调度单</span><span class="card__select-sap">D0000002</span></div>
+    </div>
+    <div class="card__info-box" style="margin:8px 16px 0;">
+      <div class="card__kv-grid">
+        <div class="card__kv card__kv--full"><span class="card__kv-label">运单执行组织</span><span class="card__kv-value">青岛调度中心/济南调度中心</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">车牌号</span><span class="card__kv-value">鲁URT861</span></div>
+        <div class="card__kv"><span class="card__kv-label">驾驶员</span><span class="card__kv-value">小王</span></div>
+        <div class="card__kv"><span class="card__kv-label">驾驶员手机</span><span class="card__kv-value" style="color:var(--vi-2);font-weight:600;">13213321312</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">目的地</span><span class="card__kv-value">河南郑州市管城回族区经济开发区潮河街道滨河国际新城华夏大道与经南九路交汇处西北角往南90000000000000米中海天悦府7号楼1903</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">实际配车时间</span><span class="card__kv-value">2023-09-01 09:00:00</span></div>
+      </div>
+    </div>
+    <div class="card__footer card__footer--between">
+      <span></span>
+      <button class="btn btn--sm btn--primary">回单影像上传</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__select-row">
+      <div class="card__select-main"><span class="card__flag" style="background:var(--orange);">调度单</span><span class="card__select-sap">D0000001</span></div>
+    </div>
+    <div class="card__info-box" style="margin:8px 16px 0;">
+      <div class="card__kv-grid">
+        <div class="card__kv card__kv--full"><span class="card__kv-label">运单执行组织</span><span class="card__kv-value">青岛调度中心/济南调度中心</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">车牌号</span><span class="card__kv-value">鲁URT861</span></div>
+        <div class="card__kv"><span class="card__kv-label">驾驶员</span><span class="card__kv-value">小王</span></div>
+        <div class="card__kv"><span class="card__kv-label">驾驶员手机</span><span class="card__kv-value" style="color:var(--vi-2);font-weight:600;">13213321312</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">目的地</span><span class="card__kv-value">河南郑州市管城回族区经济开发区潮河街道滨河国际新城华夏大道与经南九路交汇处西北角往南90000000000000米中海天悦府7号楼1903</span></div>
+        <div class="card__kv card__kv--full"><span class="card__kv-label">实际配车时间</span><span class="card__kv-value">2023-09-01 09:00:00</span></div>
+      </div>
+    </div>
+    <div class="card__footer card__footer--between">
+      <span></span>
+      <button class="btn btn--sm btn--primary">回单影像上传</button>
+    </div>
+  </div>
+
+  <div class="load-hint"><div class="line"></div><span>已加载90天内全部</span><div class="line"></div></div>
+</div>
+
+<!-- 集配发货单浮动按钮：上传回单自动找单（仅集配 tab 显示） -->
+<div class="fab fab--lg" id="consolidateFab" style="display:none;">
+  <span class="fab__label" style="line-height:16px;">上传回单</span>
+  <span class="fab__label" style="line-height:16px;">自动找单</span>
+</div>
+
+<div class="home-indicator"></div>
+
+<script src="../ui.js"></script>
+<script>
+function navigateBack() {
+  if (window.parent !== window) { window.parent.postMessage({ action: 'navigate', target: 'page-admin-home' }, '*'); }
+  else { window.location.href = 'admin-home.html'; }
+}
+
+// 单据类型切换：发货单/面单(shipping) / 集配发货单(consolidate) / 调度单(dispatch)
+var DOC_LISTS = { shipping: 'doc-shipping', consolidate: 'doc-consolidate', dispatch: 'doc-dispatch' };
+function switchDoc(doc) {
+  // 切换顶部 doc-tab 高亮
+  document.querySelectorAll('.doc-tabs__item').forEach(function (t) {
+    t.classList.toggle('doc-tabs__item--active', t.getAttribute('data-doc') === doc);
+  });
+  // 切换对应卡片列表显隐
+  Object.keys(DOC_LISTS).forEach(function (k) {
+    var el = document.getElementById(DOC_LISTS[k]);
+    if (el) el.style.display = (k === doc) ? 'block' : 'none';
+  });
+  // 集配发货单专属浮动按钮
+  var fab = document.getElementById('consolidateFab');
+  if (fab) fab.style.display = (doc === 'consolidate') ? 'flex' : 'none';
+  // 盲传历史仅集配发货单/调度单显示，发货单/面单隐藏
+  var blind = document.getElementById('blindHistoryBtn');
+  if (blind) blind.style.display = (doc === 'shipping') ? 'none' : 'block';
+}
+
+// 集配发货单卡片展开/收起：切换每订单子表显隐 + pill 文案/箭头
+function toggleConsolidate(pill, panelId) {
+  var panel = document.getElementById(panelId);
+  if (!panel) return;
+  var open = panel.style.display !== 'none';
+  panel.style.display = open ? 'none' : 'block';
+  var label = pill.querySelector('span');
+  if (label) label.textContent = open ? '展开' : '收起';
+  var arrow = pill.querySelector('svg');
+  if (arrow) { arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)'; arrow.style.transition = 'transform 0.2s'; }
+}
+
+// 从 URL ?doc= 深链进入时预选对应 tab（回单上传·操作选择弹窗跳转用）
+(function () {
+  var m = location.search.match(/[?&]doc=([^&]+)/);
+  var doc = m && DOC_LISTS[m[1]] ? m[1] : 'shipping';
+  switchDoc(doc);
+})();
+</script>
+</body>
+</html>

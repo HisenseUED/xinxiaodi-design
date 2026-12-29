@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>信小递管理端 - 修改车辆/司机</title>
+<link rel="stylesheet" href="../ui.css">
+<style>
+html { background: #333333; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'PingFang SC', -apple-system, sans-serif; background: #F3F5F7; width: 375px; margin: 0 auto; min-height: 100vh; overflow-x: hidden; position: relative; }
+/* demo：静态展示弹层——ui.css 里 overlay 默认 display:none(靠JS打开)，这里显式打开。保留 ui.css 的 fixed+flex-end 贴底与 375px 居中收敛 */
+.sheet-overlay { display: flex; }
+/* 修改车辆/司机表单：sheet 内的字段布局（label + 控件），为页面级布局，复用 ui.css 控件类 */
+.vehicle-form { padding: 8px 16px 0; }
+.vehicle-form__field { margin-bottom: 16px; }
+.vehicle-form__label { font-size: 14px; color: #1D2129; line-height: 20px; margin-bottom: 8px; }
+/* 带搜索图标的输入：复用 .input 控件，图标为页面级定位 */
+.vehicle-form__search { position: relative; }
+.vehicle-form__search .input { padding-left: 32px; }
+.vehicle-form__search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; pointer-events: none; }
+/* 本弹窗内输入框高度 32px（设计稿档位；不改全局 .input 默认 48px） */
+.vehicle-form .input { height: 32px; }
+</style>
+</head>
+<body>
+
+<!-- 修改车辆/司机（sheet：选择/录入类用底部面板，不用居中 dialog） -->
+<div class="sheet-overlay sheet-overlay--visible">
+  <div class="sheet">
+    <div class="sheet__header">
+      <span class="sheet__title">修改车辆/司机</span>
+      <span class="sheet__cancel" onclick="location.href='admin-dispatch-list.html'" aria-label="关闭">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5L15 15M15 5L5 15" stroke="#86909C" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </span>
+    </div>
+    <div class="sheet__body">
+      <div class="vehicle-form">
+        <!-- 运输工具：车牌号搜索 -->
+        <div class="vehicle-form__field">
+          <div class="vehicle-form__label">运输工具</div>
+          <div class="vehicle-form__search">
+            <img class="vehicle-form__search-icon" src="../assets/icons/search_gray_16px.svg" width="16" height="16" alt="搜索" />
+            <input class="input" placeholder="请输入车牌号搜索" />
+          </div>
+        </div>
+        <!-- 车型：根据车牌带出，只读 -->
+        <div class="vehicle-form__field">
+          <div class="vehicle-form__label">车型</div>
+          <input class="input input--disabled" placeholder="" disabled />
+        </div>
+        <!-- 主司机：司机姓名搜索 -->
+        <div class="vehicle-form__field">
+          <div class="vehicle-form__label">主司机</div>
+          <div class="vehicle-form__search">
+            <img class="vehicle-form__search-icon" src="../assets/icons/search_gray_16px.svg" width="16" height="16" alt="搜索" />
+            <input class="input" placeholder="请输入司机姓名搜索" />
+          </div>
+        </div>
+        <!-- 主司机电话号码 -->
+        <div class="vehicle-form__field">
+          <div class="vehicle-form__label">主司机电话号码</div>
+          <input class="input" placeholder="请输入主司机电话号码" />
+        </div>
+        <!-- 主司机名称 -->
+        <div class="vehicle-form__field">
+          <div class="vehicle-form__label">主司机名称</div>
+          <input class="input" placeholder="请输入主司机名称" />
+        </div>
+      </div>
+    </div>
+    <!-- 底部固定提交 -->
+    <div class="sheet__footer">
+      <button class="btn btn--lg btn--primary btn--block" onclick="location.href='admin-dispatch-list.html'">提交</button>
+    </div>
+  </div>
+</div>
+
+<div class="home-indicator" style="position:fixed; bottom:8px; left:50%; transform:translateX(-50%); width:134px; height:5px; background:#000; border-radius:999px; z-index:1200;"></div>
+
+<script src="../ui.js"></script>
+</body>
+</html>

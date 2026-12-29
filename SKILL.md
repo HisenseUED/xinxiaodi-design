@@ -153,8 +153,8 @@ description: "信小递设计系统（海信物流微信小程序）的机读优
 > - 模式：demo 演示
 > - 页面清单：
 >   1. 管理端首页 · 金刚区首页 · 底板 admin-home · 高重合
->   2. 调度单列表 · 列表页 · 底板 demo-list · 高重合
->   3. 派单弹窗 · 弹窗/面板 · 底板 demo-interaction(sheet 选司机/车辆) · 高重合
+>   2. 调度单列表 · 列表页 · 底板 admin-dispatch-list · 高重合
+>   3. 派单弹窗 · 弹窗/面板 · 底板 admin-dispatch-assign(sheet 选司机/车辆) · 高重合
 > - 关键内容：调度单卡片带 调度单号 / 关联订单 / 计划司机+车辆 / 计划时间；卡片动作 派单·改派·详情
 > - 待确认：派单是卡片级还是列表页批量？（闸门 2）默认按卡片级处理，请确认。
 >
@@ -232,11 +232,11 @@ node .kiro/skills/xinxiaodi-design/scripts/verify-prototype.mjs <原型HTML的�
 | 页型 | 何时用 | 参考成品 |
 |------|--------|----------|
 | 金刚区首页 | 业务方统一入口（六模块） | `examples/admin-home.html` |
-| 列表页（最核心） | 浏览/筛选/批量管理单据 | 司机端 `demo-list.html`；拖车列表模板 `admin-trailer-list.html`（用柜需求卡片） |
+| 列表页（最核心） | 浏览/筛选/批量管理单据 | 订单 `admin-order-list`／运单 `admin-waybill-list`／调度单 `admin-dispatch-list`／回单 `admin-receipt-list`／拖车 `admin-trailer-list`（绿头筛选栏 `list-header` + 管理端卡片） |
 | 功能选择页/Hub | 模块多子功能的二级入口 | `admin-trailer-hub.html` |
 | 搜索页（**共用**） | 点列表页搜索框进入，即时搜索 + 命中词高亮 | `demo-search.html`（两端共用，同一成品） |
-| 详情页 | 单据全量 + 审核/改派/介入 | 司机端 `demo-trailer-detail.html` 作底板 |
-| 弹窗/面板 | 派单/核验/上传等轻动作 | 司机端 `demo-trailer-weighing.html` / `demo-interaction.html` 作底板 |
+| 详情页 | 单据全量 + 审核/改派/介入 | 订单 `admin-order-detail`／运单 `admin-waybill-detail`／调度单 `admin-dispatch-detail`（司机端 `demo-trailer-detail` 作后备底板） |
+| 弹窗/面板 | 修改车辆司机/操作选择等轻动作 | 修改车辆司机 `admin-dispatch-assign`(sheet 表单)／回单上传操作选择 `admin-receipt-select` |
 
 ---
 
@@ -255,6 +255,7 @@ node .kiro/skills/xinxiaodi-design/scripts/verify-prototype.mjs <原型HTML的�
 | `references/examples/demo-*.html` | 司机端页型成品 | 司机端 |
 | `references/Design-admin.md` | 管理端业务规则层（金刚区首页 + 六模块） | 管理端 |
 | `references/scenario-map-admin.json` | 管理端场景路由 | 管理端 |
-| `references/examples/admin-*.html` | 管理端页型成品（`admin-home` / `admin-trailer-hub`） | 管理端 |
+| `references/examples/admin-*.html` | 管理端页型成品（首页 `admin-home`；订单/运单/调度单/回单四模块 `admin-{order,waybill,dispatch,receipt}-*`；拖车 `admin-trailer-*`） | 管理端 |
+| `references/components/list-header.json` | 管理端列表页绿头筛选栏组件 | 管理端 |
 
 **拿不准就回到 `references/tokens.json` 和对应端的 `Design*.md`，不要猜。你的工作是执行这套规范，不是设计。**

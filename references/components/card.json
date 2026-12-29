@@ -7,7 +7,7 @@
   "variantDimensions": [
     {
       "axis": "type",
-      "values": ["运单卡片", "拖车业务卡片", "签收管理卡片", "物流信息卡片"]
+      "values": ["运单卡片", "拖车业务卡片", "签收管理卡片", "物流信息卡片", "管理端订单卡片", "管理端运单卡片", "管理端调度单卡片", "管理端回单卡片"]
     },
     {
       "axis": "mode",
@@ -308,6 +308,73 @@
       "运单号绿底头下分割线": "0.5px solid color-border-3（#C9CDD4）"
     }
   },
+  "管理端卡片结构": {
+    "$description": "管理端订单/运单/调度单/回单四类列表卡片，共用同一套原子类拼装：勾选头(card__select-row) + 标题标签行(card__title-row) + 摘要双列(card__kv-summary) + 灰底键值网格(card__info-box>card__kv-grid) + 底部管理动作(card__footer)。与司机端运单卡片的差异：管理端必带 承运司机/车牌/客户 等管理维度，底部按钮是管理动作(锁定/改转运/审核/派单/改派…)。标签色沿用司机端语义(Figma 蓝#3491FA→tag--blue、紫#833CF6→tag--purple、橙#FF7D00→tag--orange)。成品见 examples/admin-*-list.html。",
+    "figmaNode": "订单 2586:67709 / 运单 2632:78955 / 调度单 2857:42780 / 回单 2891:47981",
+    "parts": [
+      {
+        "name": "1. 勾选头 card__select-row",
+        "description": "卡片顶部勾选行：checkbox(三态) + 直发/转运实心绿标(card__flag) + SAP单号(card__select-sap) + 复制图标(card__select-copy) …… 右侧锁定/未锁定状态(card__lock-state)",
+        "specs": {
+          "checkbox": ".checkbox / .checkbox--checked / .checkbox--disabled（选中态绿底白勾，禁用态灰底）",
+          "flag": ".card__flag 品牌绿实心小标(直发/转运)；调度单页复用为橙底『调度单』标(inline background:var(--orange))",
+          "sap": ".card__select-sap 12px color-text-1",
+          "copy": ".card__select-copy 16px 复制图标（copy_16px.svg）",
+          "lockState": ".card__lock-state 品牌色 12px Medium 右对齐（未锁定/已锁定）"
+        }
+      },
+      {
+        "name": "2. 标题标签行 card__title-row",
+        "description": "客户名/单号(card__title, 16px Semibold 单行省略) 左；三色状态标签组(card__title-tags 自动换行右对齐)。订单卡片=蓝+橙+紫三标签；运单卡片=蓝+橙双标签",
+        "specs": {
+          "title": ".card__title 16px Semibold color-text-1 单行省略",
+          "tags": ".card__title-tags 内 .tag.tag--blue/--orange/--purple（业务语义色，两端一致）"
+        }
+      },
+      {
+        "name": "3. 摘要双列 card__kv-summary",
+        "description": "灰底块上方的两列摘要（订单卡片=路线|订单类型；运单卡片=运单号|订单类型），用 .card__kv 两个各占 50%",
+        "specs": { "row": ".card__kv-summary 内 2 个 .card__kv" }
+      },
+      {
+        "name": "4. 灰底信息块 card__info-box > card__kv-grid",
+        "description": "浅灰底(color-fill-2)键值网格：短字段 .card__kv 各 50%(超出单行省略)，长字段 .card__kv--full 独占一行(完整显示)。订单/运单/调度单/回单各自字段集见 pageFieldConfig",
+        "specs": {
+          "box": ".card__info-box margin:8px 16px 0（灰底 color-fill-2 圆角）",
+          "grid": ".card__kv-grid flex-wrap row-gap 4px",
+          "shortField": ".card__kv 50% + .card__kv-label(color-text-3) + .card__kv-value(color-text-1 单行省略)",
+          "longField": ".card__kv.card__kv--full 100%（收货地址/订单号/承运商备注 等）"
+        }
+      },
+      {
+        "name": "5a. 预改约条 card__appoint-bar（订单卡片专属）",
+        "description": "订单卡片灰底块下方更深灰条(color-fill-3)：预约状态/预约时间(card__appoint-info) + 预约小按钮(card__appoint-btn)",
+        "specs": { "bar": ".card__appoint-bar color-fill-3 底 + .card__appoint-info 两行 + .card__appoint-btn 品牌绿小按钮" }
+      },
+      {
+        "name": "5b. 底部管理动作 card__footer",
+        "description": "卡片底部右对齐按钮组，用 .card__footer + .btn.btn--sm.btn--primary。回单卡片用 .card__footer--between(左统计 card__stats + 右按钮组 card__actions)",
+        "specs": {
+          "order": "锁定·修改地址·改转运·分单·审核（多按钮，锁定后=解锁）",
+          "waybill": "分派承运商·修改运单订单类型 / 一键回退（随状态）",
+          "dispatch": "生效·修改车辆/司机 / 加单·取消生效·修改车辆/司机（随打开/生效态）",
+          "receipt": "未上传=回单影像上传·验机照片上传；已上传=收回(btn--light)+上传按钮"
+        }
+      },
+      {
+        "name": "6. 调度单头 dispatch-head（调度单卡片专属，页面级私有类）",
+        "description": "调度单卡片顶部：橙底『调度单』标 + 调度单号(dispatch-head__no) + 复制(dispatch-head__copy) + 状态标签(tag)。展开后含订单子表 suborder(SAP/目的地/件方重 三列，页面级私有类)",
+        "note": "dispatch-head/suborder 为调度单页面级布局类（非通用组件），在 admin-dispatch-list.html 内定义；其余卡片区块全部用上方通用 .card__* 组件类"
+      }
+    ],
+    "moduleFieldConfig": {
+      "$description": "管理端四类卡片的字段集（(F)=长字段独占一行 card__kv--full，其余短字段 50%）。字段按 Figma 实际。",
+      "订单卡片": { "标签": "蓝(状态)+橙(2C/2B)+紫(执行岗)", "摘要": ["路线", "订单类型"], "灰底字段": ["收货地址(F)", "订单号(F)", "创建", "统仓", "执行组织", "件/方/重", "承运商(F)"], "附加": "预改约条", "动作": ["锁定", "修改地址", "改转运", "分单", "审核"] },
+      "运单卡片": { "标签": "蓝(状态)+橙(2C/2B)", "摘要": ["运单号", "订单类型"], "灰底字段": ["订单号(F)", "调度单号", "件/方/重", "创建", "上段运单状态", "执行组织", "承运商(F)"], "动作": ["分派承运商", "修改运单订单类型", "一键回退"] },
+      "调度单卡片": { "头": "橙『调度单』标+单号+复制+状态tag", "灰底字段": ["运单执行组织(F)", "路线", "目的地", "配载方式", "运输方式", "创建时间", "驾驶员", "件/方/重", "手机号", "承运商", "车牌号", "承运商备注(F)"], "展开": "订单子表 SAP单号/目的地/件方重", "动作": ["生效", "修改车辆/司机", "加单", "取消生效"] },
+      "回单卡片": { "标题": "客户名", "副行": "订单号绿标(card__flag)+订单号", "灰底字段": ["执行组织(F)", "调度单(F)", "下达时间(F)", "收货单位(F)", "联系人", "联系电话", "收货地址(F)"], "统计": "1单6件(card__stats)", "动作(未上传)": ["回单影像上传", "验机照片上传"], "动作(已上传)": ["收回(btn--light)", "回单影像上传", "验机照片上传"] }
+    }
+  },
   "anatomy": {
     "parts": [
       "container(343px白底圆角卡片)",
@@ -377,14 +444,18 @@
     { "scenario": "拖车业务卡片(多运单)", "variant": "拖车业务卡片-multi", "when": "一个大卡片下的调度单挂载多个运单小卡片，每个运单小卡片底部各带一个操作按钮（如提柜）；大卡片也可含多个调度单组" },
     { "scenario": "拖车业务 8 个列表页", "variant": "拖车业务卡片(提柜/入园/落柜/提重柜/离园/过磅/返重柜/改约)", "when": "8 个拖车业务列表页：状态栏+标题栏 + 定位栏 + 有筛选的搜索框 + 拖车业务卡片列表。逐页字段/标签/按钮见 pageFieldConfig；过磅页卡片无场站头" },
     { "scenario": "签收管理卡片", "variant": "签收管理卡片-collapsed / 签收管理卡片-expanded", "when": "待签收下的整单签收/整单拒收/回单上传等操作页；含签单/回单图片上传(uploader)与拒收原因选择(sheet 动作面板)" },
-    { "scenario": "物流信息卡片", "variant": "物流信息卡片-default", "when": "订单管理列表页（管理端）：订单号行+标签+路线 → 灰底信息块(下单/统仓/组织/件重方/承运商) → 底部按钮组" }
+    { "scenario": "物流信息卡片", "variant": "物流信息卡片-default", "when": "订单管理列表页（管理端）：订单号行+标签+路线 → 灰底信息块(下单/统仓/组织/件重方/承运商) → 底部按钮组" },
+    { "scenario": "管理端订单卡片", "variant": "管理端订单卡片", "when": "订单管理列表页/详情页：勾选头(直发+SAP+复制+未锁定) + 标题(客户名)+三色标签 + 摘要(路线|订单类型) + 灰底块(收货地址/订单号/创建/统仓/执行组织/件方重/承运商) + 预改约条 + 底部锁定·修改地址·改转运·分单·审核。成品 examples/admin-order-list.html / admin-order-detail.html" },
+    { "scenario": "管理端运单卡片", "variant": "管理端运单卡片", "when": "运单管理列表页/详情页：勾选头(checkbox三态) + 标题+蓝橙双标签 + 摘要(运单号|订单类型) + 灰底块(订单号/调度单号/件方重/创建/上段状态/执行组织/承运商) + 底部分派承运商·修改运单类型/一键回退。成品 examples/admin-waybill-list.html / admin-waybill-detail.html" },
+    { "scenario": "管理端调度单卡片", "variant": "管理端调度单卡片", "when": "调度单管理列表页/详情页：dispatch-head(橙调度单标+单号+复制+状态tag) + 灰底块(运单执行组织/路线/目的地/配载/运输/驾驶员/件方重/手机号/承运商/车牌/备注) + card__toggle 展开订单子表 + 底部生效·修改车辆司机/加单·取消生效。成品 examples/admin-dispatch-list.html / admin-dispatch-detail.html" },
+    { "scenario": "管理端回单卡片", "variant": "管理端回单卡片", "when": "回单上传列表页三类单据卡片：发货单/面单(客户名+订单号绿标+灰底块执行组织/调度单/下达时间/收货单位/联系人/电话/收货地址+footer--between 1单6件+上传按钮组，未上传=回单影像上传·验机照片上传；已上传+收回btn--light)；集配发货单(客户名+调度单橙标+灰底6字段+居中展开pill切商品汇总与每订单子表+共N单统计+回单影像上传+FAB)；调度单(调度单橙标无客户标题+灰底:运单执行组织/车牌号/驾驶员/驾驶员手机绿字/目的地/实际配车时间+回单影像上传)。成品 examples/admin-receipt-list.html" }
   ],
   "states": [
     { "state": "collapsed", "trigger": "默认", "class": "card（订单信息隐藏）" },
     { "state": "expanded", "trigger": "点击展开/收起 pill", "class": "card（配合 .card__toggle / .card__toggle-pill 切换，.card__orders--visible 显隐订单信息）" },
     { "state": "checkbox", "trigger": "多选模式", "class": "card（配合 .checkbox 三级选择）" }
   ],
-  "cssClasses": ["card", "card-list", "card__top", "card__alert", "card__body", "card__info-box", "card__divider", "card__divider--full", "card__footer", "card__footer--between", "card__expand", "card__expand-pill", "card__location", "card__location-row", "card__addr", "card__addr--wrap", "card__warehouse", "card__cargo", "card__dispatch", "card__dispatch-row", "card__dispatch-plate", "card__dispatch-time", "card--trailer", "card__grid", "card__grid-item", "card__grid-item--full", "card__grid-label", "card__grid-value", "card__waybill", "card__waybill-label", "card__waybill-actions", "card__toggle", "card__toggle-pill", "card__toggle-pill--open", "card__orders", "card__orders--visible", "card__order", "card__order-top", "card__order-sap", "card__order-body", "card__field", "card__field-label", "card__field-value", "card__product", "card__order-footer", "card__order-contact", "card__order-appoint", "card__stats", "card__actions"],
+  "cssClasses": ["card", "card-list", "card__top", "card__alert", "card__body", "card__info-box", "card__divider", "card__divider--full", "card__footer", "card__footer--between", "card__expand", "card__expand-pill", "card__location", "card__location-row", "card__addr", "card__addr--wrap", "card__warehouse", "card__cargo", "card__dispatch", "card__dispatch-row", "card__dispatch-plate", "card__dispatch-time", "card--trailer", "card__grid", "card__grid-item", "card__grid-item--full", "card__grid-label", "card__grid-value", "card__waybill", "card__waybill-label", "card__waybill-actions", "card__toggle", "card__toggle-pill", "card__toggle-pill--open", "card__orders", "card__orders--visible", "card__order", "card__order-top", "card__order-sap", "card__order-body", "card__field", "card__field-label", "card__field-value", "card__product", "card__order-footer", "card__order-contact", "card__order-appoint", "card__stats", "card__actions", "card__select-row", "card__select-main", "card__flag", "card__select-sap", "card__select-copy", "card__lock-state", "card__title-row", "card__title", "card__title-tags", "card__kv-summary", "card__kv-grid", "card__kv", "card__kv--full", "card__kv-label", "card__kv-value", "card__appoint-bar", "card__appoint-info", "card__appoint-info-row", "card__appoint-btn"],
   "structureClasses": {
     "$description": "运单卡片 = .card 容器 + 下列 .card__* 原子类拼装（值全部来自 tokens.json，定义见 ui.css 第8节）。",
     "容器": ".card（列表页外层用 .card-list 提供 12px 卡片间距）",
@@ -419,5 +490,5 @@
       "按钮组": ".card__actions（内含 .btn 系列，见 button-group.json）"
     }
   },
-  "exampleRefs": ["examples/demo-list.html", "examples/demo-pending-arrival.html", "examples/demo-trailer-detail.html", "preview/component-card.html"]
+  "exampleRefs": ["examples/demo-list.html", "examples/demo-pending-arrival.html", "examples/demo-trailer-detail.html", "preview/component-card.html", "examples/admin-order-list.html", "examples/admin-waybill-list.html", "examples/admin-dispatch-list.html", "examples/admin-receipt-list.html"]
 }

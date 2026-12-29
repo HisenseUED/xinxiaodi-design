@@ -82,6 +82,88 @@
       "coversScenarios": ["节点操作明细(时间线)", "拖车作业节点时间线(提柜/入园/落柜/过磅)", "每节点含操作时间/地点/重量等字段", "节点图片凭证展示"],
       "composedOf": ["statusbar-titlebar"],
       "notes": "管理端拖车业务→业务监控→节点操作明细。白色头部+垂直时间线(绿色圆点+连线)展示拖车作业各节点(提柜/入园/落柜/过磅)的操作时间、地点、柜号、重量及图片凭证。时间线组件为页面级自建(无ui.css对应class)。返回 admin-trailer-monitor。"
+    },
+
+    {
+      "id": "admin-order-list",
+      "file": "examples/admin-order-list.html",
+      "module": "订单管理",
+      "pageType": "列表页",
+      "coversScenarios": ["绿头筛选栏(list-header--admin)", "搜索框+排序+筛选", "4个白字下拉(出库入库/场景/执行组织/物流)", "订单卡片(勾选头+客户名+三色标签+路线订单类型摘要+灰底块+预改约条)", "卡片级五动作(锁定/修改地址/改转运/分单/审核)", "底部批量固定栏(批量取消审核/批量审核)", "排序下拉(最新/最早)", "出库入库白字下拉", "筛选面板(固定350px内滚,多分组chip选中绿底白字)", "预约主弹窗(居中dialog:预约状态必填+预约送货时间+预约备注0/50+提交)", "预约送货时间底部多列滚轮(日期/时/分/秒,中间高亮品牌绿)", "预约状态底部列表(预约成功/预约失败/未预约)"],
+      "composedOf": ["list-header", "searchbox", "card", "tag", "selector", "dialog", "button"],
+      "notes": "管理端订单管理列表页，按 Figma(2586:67709 列表 / 2869:48221 排序 / 2600:38422 出入库下拉 / 2586:68090 筛选面板 / 3446:76135 预约主弹窗 / 3446:77014 预约时间滚轮 / 3453:78103 预约状态列表) 用组件库搭建。绿头=list-header--admin(状态栏+标题栏+search-row+list-filter)。订单卡片=card__select-row(直发绿标+SAP+复制+未锁定)+card__title-row(客户名+tag--blue/orange/purple)+card__kv-summary(路线|订单类型)+card__info-box>card__kv-grid+card__appoint-bar(预改约)+card__footer(五按钮)。批量栏=batch-bar。三种展开交互并入本页(内联JS togglePanel/pickCell/toggleChip)：排序下拉/绿头白字下拉(dropdown-panel+dropdown-cell)+筛选面板(filter-panel 350px+filter-chip)，触发按钮激活变深绿primary-8，蒙层rgba(0,0,0,0.6)。预约交互并入本页(内联JS openAppoint/openTimePicker/openStatusPicker + XUI.openSheet)：所有card__appoint-btn触发居中dialog(预约状态dialog__field-select必填→底部sheet动作列表sheet__option / 预约送货时间dialog__field-select→底部sheet多列滚轮sheet__wheel(日期/时/分/秒4列) / 预约备注textarea+textarea-counter / 整宽提交默认disable选过状态后激活)，两个底部选择器复用sheet组件(不自造，见components/sheet.json)。标签色归一：Figma#3491FA→tag--blue、#833CF6→tag--purple、深绿#007D79→primary-8。"
+    },
+    {
+      "id": "admin-order-detail",
+      "file": "examples/admin-order-detail.html",
+      "module": "订单管理",
+      "pageType": "详情页",
+      "coversScenarios": ["订单信息卡(勾选头+客户名+三标签+路线+灰底12字段+备注)", "件方重+发签拒短损数量(拒短损危险红)", "商品明细三列子表(商品分类/货品/发签拒短损数量)", "发货信息卡", "收货信息卡", "底部固定修改地址"],
+      "composedOf": ["statusbar-titlebar", "card", "tag", "button"],
+      "notes": "管理端订单详情页，按 Figma(2586:67408) 重做。demo-topbar(statusbar--dark+titlebar--solid) + detail-scroll + 4张卡(订单信息/件方重与商品明细子表/发货信息/收货信息) + action-bar『修改地址』。商品明细子表(.suborder 三列)与危险红(.danger)为页面级私有类。字段用 card__kv--full 单列(label 固定宽)。"
+    },
+    {
+      "id": "admin-waybill-list",
+      "file": "examples/admin-waybill-list.html",
+      "module": "运单管理",
+      "pageType": "列表页",
+      "coversScenarios": ["绿头筛选栏(出库入库/分配状态/执行组织/物流)", "运单卡片(勾选头+客户名+蓝橙双标签+运单号订单类型摘要+灰底块)", "checkbox三态(默认/选中/禁用)", "卡片级动作(分派承运商/修改运单订单类型/一键回退)", "底部批量固定栏(批量运单预改约)", "排序下拉(最新/最早)", "出库入库白字下拉", "筛选面板(固定350px内滚,chip选中绿底白字)"],
+      "composedOf": ["list-header", "searchbox", "card", "tag", "selector", "button"],
+      "notes": "管理端运单管理列表页，按 Figma(2632:78955)。运单卡片较订单卡片简化(双标签、无预改约条)，灰底块字段=订单号/调度单号/件方重/创建/上段运单状态/执行组织/承运商。checkbox 三态用 .checkbox/.checkbox--checked/.checkbox--disabled。排序/筛选交互与订单管理完全相同(并入内联JS togglePanel/pickCell/toggleChip/resetFilter/applyFilter)：排序下拉(最新/最早)+出库入库白字下拉(dropdown-panel+dropdown-cell)+筛选面板(filter-panel 350px，分组=日期/发运方式/运单状态/分配/预约，filter-chip 选中 filter-chip--active)，触发按钮激活变深绿primary-8，蒙层rgba(0,0,0,0.6)。"
+    },
+    {
+      "id": "admin-waybill-detail",
+      "file": "examples/admin-waybill-detail.html",
+      "module": "运单管理",
+      "pageType": "详情页",
+      "coversScenarios": ["运单信息卡(SAP头+客户名+双标签+运单号/订单类型摘要+灰底11字段)", "驾驶员信息卡", "发货信息卡", "收货信息卡", "件方重+发签拒短损+商品明细三列子表", "全只读无底部动作栏"],
+      "composedOf": ["statusbar-titlebar", "card", "tag"],
+      "notes": "管理端运单详情页，按 Figma(2645:41499) 还原，与订单详情(admin-order-detail)同构的卡片堆叠(复用其底板)。5 张只读卡：① 运单信息卡(card__select-row SAP头含直发绿标+SAP单号+复制 → card__title-row 客户名+tag--blue打开/tag--orange 2C → card__kv-summary 运单号|订单类型 → card__info-box 灰底 11 字段:订单号/调度单号/单据类型/上段运单状态/所属客户/物料组/预约状态/出入类型/预约时间/实际到库时间/创建时间) ② 驾驶员信息(承运商/车牌号/运单驾驶员/运单手机号) ③ 发货信息(出发地/联系人/联系电话/联系地址) ④ 收货信息(目的地/联系人/联系电话/联系地址) ⑤ 件/方/重 + 发/签/拒/短/损(拒短损危险红 .danger #F53F3F) + 商品明细三列子表(商品分类/货品/发签拒短损数量，页面级 .suborder)。页尾『没有更多』，无底部动作栏。"
+    },
+    {
+      "id": "admin-dispatch-list",
+      "file": "examples/admin-dispatch-list.html",
+      "module": "调度单管理",
+      "pageType": "列表页",
+      "coversScenarios": ["绿头筛选栏(执行组织+长文本组织名 2下拉)", "调度单卡片(dispatch-head橙标+单号+复制+状态tag)", "灰底块多字段(运单执行组织/路线/目的地/配载/运输/驾驶员/件方重/手机号/承运商/车牌/备注)", "展开收起(card__toggle)", "展开后订单子表(SAP/目的地/件方重 三列)", "卡片级动作(生效/修改车辆司机 或 加单/取消生效/修改车辆司机)", "排序下拉(最新/最早)", "执行组织白字下拉", "筛选面板(固定350px内滚,chip选中绿底白字)"],
+      "composedOf": ["list-header", "searchbox", "card", "tag", "button"],
+      "notes": "管理端调度单管理列表页，按 Figma(2857:42780)。调度单头 dispatch-head(橙『调度单』标+dispatch-head__no+复制+状态tag)与订单子表 suborder(三列)为页面级私有类。展开收起用 .card__toggle/.card__toggle-pill + .card__orders/--visible；注意 XUI.initExpand 需限定选择器为 '.card__toggle-pill[data-expand-target]'，避免误绑筛选面板的『收起』pill。排序/筛选交互与订单管理完全相同(并入内联JS togglePanel/pickCell/toggleChip/resetFilter/applyFilter)：排序下拉(最新/最早)+执行组织白字下拉(dropdown-panel+dropdown-cell)+筛选面板(filter-panel 350px，分组=日期/调度单状态/配载方式/运输方式，filter-chip 选中 filter-chip--active)，触发按钮激活变深绿primary-8，蒙层rgba(0,0,0,0.6)。"
+    },
+    {
+      "id": "admin-dispatch-detail",
+      "file": "examples/admin-dispatch-detail.html",
+      "module": "调度单管理",
+      "pageType": "详情页",
+      "coversScenarios": ["调度单信息卡(dispatch-head橙标+单号+复制+状态tag + 灰底14字段)", "件方重+发签拒短损+商品明细三列子表", "全只读无底部动作栏"],
+      "composedOf": ["statusbar-titlebar", "card", "tag"],
+      "notes": "管理端调度单详情页，按 Figma(2869:45133) 还原，与订单/运单详情同构卡片堆叠。2 张只读卡：① 调度单信息卡(dispatch-head 橙『调度单』标+单号+复制+tag--blue状态 → card__info-box 灰底 14 字段:承运商/配载方式/运输方式/路线/出发地/目的地/车牌号/主驾驶员/主驾驶员手机/件方重/承运商备注/实际发货时间/实际到库时间/创建时间) ② 件/方/重 + 发/签/拒/短/损(拒短损危险红 .danger) + 商品明细三列子表(.suborder)。页尾『没有更多』，无底部动作栏。"
+    },
+    {
+      "id": "admin-receipt-list",
+      "file": "examples/admin-receipt-list.html",
+      "module": "回单上传",
+      "pageType": "列表页",
+      "coversScenarios": ["单据类型切换Tab(发货单面单/集配发货单/调度单，页面级doc-tabs，点击JS切列表)", "绿头顺序:定位栏→执行组织/调度中心胶囊→doc-tabs→搜索框(确认)+盲传历史(仅集配/调度显示,发货单面单隐藏)+最新排序", "单据状态Tab(全部/未上传影像/已上传影像 用tabs/tab-item)", "发货单/面单卡片两态(未上传=回单影像上传·验机照片上传；已上传=收回btn--light+上传)", "集配发货单卡片(客户标题+调度单橙标+灰底6字段+居中展开pill+底栏共N单统计+回单影像上传)+上传回单自动找单FAB", "集配展开态(商品汇总pill+每订单子表:订单号头+商品三列+已绑定照片/影像上传)", "调度单卡片(调度单橙标+无客户标题+灰底:运单执行组织/车牌号/驾驶员+驾驶员手机绿字/目的地/实际配车时间+回单影像上传)"],
+      "composedOf": ["list-header", "searchbox", "tab", "card", "button", "fab"],
+      "notes": "管理端回单上传列表页。三种单据类型 Figma：发货单/面单(2891:47981未上传/48106已上传)、集配发货单(2891:46847)、调度单(2891:47413)。入口先弹 admin-receipt-select 操作选择弹窗(三按钮带 ?doc=shipping/consolidate/dispatch 深链预选对应 tab)。绿头用 list-header--admin__locate + __pills + __sort。单据类型 doc-tabs 与状态 status-tabs 均页面级；三组卡片列表(#doc-shipping/#doc-consolidate/#doc-dispatch)内联 JS switchDoc 切换，并读 URL ?doc= 预选。集配卡片居中 card__toggle-pill 展开(onclick toggleConsolidate 切 .consolidate-expand 显隐)+底栏 .receipt-stats(共N单/已上传M单待上传K单/已全部上传)左 + 回单影像上传右；集配 tab 专属 .fab--lg『上传回单/自动找单』。集配展开态=商品汇总 .goods-summary 两行 + 每订单 .suborder-group(订单号头 rgba(0,170,166,.1) + 商品三列 g1/g2/g3 + 底栏已绑定照片danger红/影像上传绿按钮)。调度卡片橙『调度单』标无客户标题，驾驶员手机绿字加粗。绿头搜索行含 .receipt-head-action『盲传历史』白字 + __sort『最新』。回单卡片均 card__flag(发货单/面单=订单号绿标；集配/调度=调度单橙标 var(--orange))+灰底块+footer--between。绿头元素顺序:定位 __locate → 胶囊 __pills → doc-tabs → 搜索框 __search-row。"
+    },
+    {
+      "id": "admin-receipt-select",
+      "file": "examples/admin-receipt-select.html",
+      "module": "回单上传",
+      "pageType": "弹窗/面板",
+      "coversScenarios": ["回单上传入口操作选择弹窗", "居中dialog三按钮选单据(发货单面单/集配发货单/调度单)", "三按钮深链到 admin-receipt-list?doc=xxx 预选对应 tab"],
+      "composedOf": ["statusbar-titlebar", "dialog", "button"],
+      "notes": "管理端回单上传操作选择弹窗，按 Figma(2891:47913)。居中 dialog + dialog__title『请选择需要操作的单据』+ 竖排三个 btn--lg btn--primary，分别跳 admin-receipt-list.html?doc=shipping/consolidate/dispatch(对应列表页三个 doc-tab)。绿头背景为演示。"
+    },
+    {
+      "id": "admin-dispatch-assign",
+      "file": "examples/admin-dispatch-assign.html",
+      "module": "调度单管理",
+      "pageType": "弹窗/面板",
+      "coversScenarios": ["修改车辆/司机底部表单面板(sheet)", "表单字段:运输工具/车型/主司机/主司机电话号码/主司机名称", "车牌号搜索+司机姓名搜索(带搜索图标input)", "车型只读(input--disabled)", "底部固定提交(sheet__footer)", "录入/选择类用sheet不用居中dialog"],
+      "composedOf": ["sheet", "input", "button"],
+      "notes": "管理端『修改车辆/司机』底部表单面板，按 Figma(2867:10195)。调度单列表卡片点『修改车辆/司机』(admin-dispatch-list.html 两处按钮 onclick 跳本页)触发。sheet 结构=sheet__header(修改车辆/司机标题 + 右上关闭)+ sheet__body(可滚表单:运输工具车牌号搜索/车型只读input--disabled/主司机司机姓名搜索/主司机电话号码/主司机名称，均用 .input 控件 + 页面级 vehicle-form 布局 label)+ sheet__footer(整宽 btn--primary 提交钉底)。两个搜索字段用 search_gray_16px.svg 前置图标。录入/选择类一律 sheet 不用居中 dialog。"
     }
   ],
 
@@ -149,6 +231,7 @@
     "source": "components",
     "list": [
       { "slug": "statusbar-titlebar", "serves": ["状态栏", "首页标题栏/模块标题栏 + 返回"] },
+      { "slug": "list-header", "serves": ["管理端列表页绿头筛选栏(状态栏+标题栏+搜索框行+筛选下拉/胶囊行)", "订单/运单/调度单/回单列表页头部"] },
       { "slug": "searchbox", "serves": ["单据搜索", "查询项筛选下拉"] },
       { "slug": "tab", "serves": ["单据状态分组切换(待派单/执行中/异常…)"] },
       { "slug": "card", "serves": ["首页金刚区/待办卡", "订单/运单/调度单/签收/回单/拖车监控卡片(必带承运司机+车牌+客户等管理维度)"] },
@@ -167,22 +250,21 @@
   "moduleRoutes": {
     "$description": "六模块 ↔ 页型 ↔ 复用来源。listPage/detail/dialog 指向 ownExamples 或 driverExampleBaseBoards 的 id。字段与动作规则以 Design-admin.md §4 为准。统一从 admin-home 金刚区入口进入。",
     "订单管理": {
-      "homeIcon": "assets/shortcuts/order_mgmt.svg",
-      "listPage": { "pageType": "列表页", "baseBoard": "demo-list", "cardFields": ["客户名称", "订单号", "收/发货地址", "货品概要", "订单状态"], "cardActions": ["详情", "拆分调度"], "tabs": ["全部", "待调度", "调度中", "已完成", "异常"] },
-      "detail": { "pageType": "详情页", "baseBoard": "demo-trailer-detail", "mode": "只读全量 + 关联调度单列表", "actions": ["生成调度单"] }
+      "homeIcon": "assets/shortcuts/icon/home/oa/dingdan.svg",
+      "listPage": { "pageType": "列表页", "baseBoard": "admin-order-list", "template": "管理端订单卡片", "cardFields": ["客户名称(card__title)", "三色状态标签(蓝/橙/紫)", "路线", "订单类型", "收货地址(F)", "订单号(F)", "创建", "统仓", "执行组织", "件/方/重", "承运商(F)", "预改约条"], "cardActions": ["锁定", "修改地址", "改转运", "分单", "审核"], "batchBar": ["批量取消审核", "批量审核"], "tabs": ["全部", "待调度", "调度中", "已完成", "异常"] },
+      "detail": { "pageType": "详情页", "baseBoard": "admin-order-detail", "mode": "只读全量 + 关联调度单列表", "actions": ["生成调度单"] }
     },
     "运单管理": {
-      "homeIcon": "assets/shortcuts/waybill_mgmt.svg",
-      "listPage": { "pageType": "列表页", "baseBoard": "demo-list", "cardFields": ["运单号(tag--blue)", "承运司机+车牌", "起讫点", "当前节点状态"], "cardActions": ["详情", "异常介入"], "tabs": ["全部", "待提货", "运输中", "待签收", "已签收", "异常"] },
-      "detail": { "pageType": "详情页", "baseBoard": "demo-trailer-detail", "mode": "轨迹/节点时间线只读 + 司机车辆 + 货品", "actions": ["介入处理", "联系司机"] }
+      "homeIcon": "assets/shortcuts/icon/home/oa/yundan.svg",
+      "listPage": { "pageType": "列表页", "baseBoard": "admin-waybill-list", "template": "管理端运单卡片", "cardFields": ["客户名称", "蓝橙双标签", "运单号", "订单类型", "订单号(F)", "调度单号", "件/方/重", "创建", "上段运单状态", "执行组织", "承运商(F)"], "cardActions": ["分派承运商", "修改运单订单类型", "一键回退"], "batchBar": ["批量运单预/改约"], "tabs": ["全部", "待提货", "运输中", "待签收", "已签收", "异常"] },
+      "detail": { "pageType": "详情页", "baseBoard": "admin-waybill-detail", "mode": "轨迹/节点时间线只读 + 司机车辆 + 货品", "actions": ["异常介入", "联系司机"] }
     },
     "调度单管理": {
-      "homeIcon": "assets/shortcuts/dispatch_mgmt.svg",
-      "listPage": { "pageType": "列表页", "baseBoard": "demo-list", "cardFields": ["调度单号", "关联订单", "计划司机+车辆(未派显示待派单)", "货品", "计划时间"], "cardActions": ["派单", "改派", "详情"], "tabs": ["全部", "待派单", "已派单", "执行中", "已完成"] },
-      "detail": { "pageType": "详情页", "baseBoard": "demo-trailer-detail", "mode": "调度单全量 + 关联运单列表 + 派发记录", "actions": ["派单", "改派"] },
+      "homeIcon": "assets/shortcuts/icon/home/oa/diaodudan.svg",
+      "listPage": { "pageType": "列表页", "baseBoard": "admin-dispatch-list", "template": "管理端调度单卡片(可展开订单子表)", "cardHeader": "dispatch-head(橙调度单标+单号+复制+状态tag)", "cardFields": ["运单执行组织(F)", "路线", "目的地", "配载方式", "运输方式", "创建时间", "驾驶员", "件/方/重", "手机号", "承运商", "车牌号", "承运商备注(F)"], "expandSubTable": "订单子表(SAP单号/目的地/件方重 三列)", "cardActions": {"打开": ["生效", "修改车辆/司机"], "生效": ["加单", "取消生效", "修改车辆/司机"]}, "tabs": ["全部", "待派单", "已派单", "执行中", "已完成"] },
+      "detail": { "pageType": "详情页", "baseBoard": "admin-dispatch-detail", "mode": "调度单全量 + 关联运单列表 + 派发记录", "actions": ["派单", "改派"] },
       "dialog": [
-        { "name": "派单", "baseBoard": "demo-interaction", "widget": "sheet", "content": "选司机 + 选车辆 → 确认" },
-        { "name": "改派", "baseBoard": "demo-trailer-reschedule", "widget": "dialog", "content": "原信息只读 + 选新司机/车辆 + 改派原因(必填) → 提交" }
+        { "name": "修改车辆/司机", "baseBoard": "admin-dispatch-assign", "widget": "sheet", "content": "底部表单:运输工具/车型/主司机/主司机电话/主司机名称 → 提交" }
       ]
     },
     "签收管理": {
@@ -194,12 +276,9 @@
       ]
     },
     "回单上传": {
-      "homeIcon": "assets/shortcuts/receipt_upload.svg",
-      "listPage": { "pageType": "列表页", "baseBoard": "demo-list", "cardFields": ["运单号", "客户", "回单类型", "上传状态(待上传/已上传/待审核)"], "cardActions": ["上传", "详情", "审核"], "tabs": ["全部", "待上传", "待审核", "已通过", "已驳回"] },
-      "detail": { "pageType": "详情页", "baseBoard": "demo-trailer-detail", "mode": "回单凭证预览 + 审核动作", "actions": ["通过", "驳回"] },
-      "dialog": [
-        { "name": "上传", "baseBoard": "demo-trailer-weighing", "widget": "dialog", "content": "选回单类型 + uploader 上传照片 + 提交", "note": "本模块保留 uploader 组件" }
-      ]
+      "homeIcon": "assets/shortcuts/icon/home/oa/huidan.svg",
+      "entryDialog": { "name": "操作选择", "baseBoard": "admin-receipt-select", "widget": "dialog", "content": "居中 dialog 选单据类型：发货单/面单、集配发货单、调度单" },
+      "listPage": { "pageType": "列表页", "baseBoard": "admin-receipt-list", "template": "管理端回单卡片(三类单据 doc-tab)", "docTabs": ["发货单/面单", "集配发货单", "调度单"], "note": "三个 doc-tab 页内 JS switchDoc 切换；admin-receipt-select 三按钮带 ?doc= 深链预选。发货单/面单卡片=客户名+订单号绿标+灰底(执行组织/调度单/下达时间/收货单位/联系人/电话/收货地址)+1单6件+上传按钮组(未上传=回单影像/验机照片；已上传+收回)；集配卡片=客户名+调度单橙标+灰底6字段+展开商品子表+共N单统计+回单影像上传+FAB；调度卡片=调度单橙标无客户标题+灰底(运单执行组织/车牌号/驾驶员/驾驶员手机绿字/目的地/实际配车时间)+回单影像上传。", "tabs": ["全部", "未上传影像", "已上传影像"] }
     },
     "超期预警": {
       "homeIcon": "assets/shortcuts/overdue_warning.svg",
@@ -298,9 +377,14 @@
 
   "knownGaps": [
     {
-      "gap": "管理端详情页/派单弹窗成品页",
+      "gap": "订单/运单/调度单/回单上传 四模块成品页",
+      "status": "resolved",
+      "note": "已补齐为 ownExamples：订单(admin-order-list/detail)、运单(admin-waybill-list/detail)、调度单(admin-dispatch-list/detail/assign/reassign)、回单上传(admin-receipt-list/detail/select/upload)，共 12 个 admin 成品页，均通过 verify-prototype。新增绿头筛选栏组件(list-header) + 管理端卡片 4 variant(card.json)。moduleRoutes 的 baseBoard 已指向对应 admin 页。"
+    },
+    {
+      "gap": "签收管理 / 超期预警 模块成品页",
       "status": "deferred",
-      "note": "当前提供 admin-home(金刚区首页)、admin-trailer-hub(功能选择页)、admin-trailer-list(拖车列表页模板/用柜需求卡片) 三个自有成品页；其余列表页/详情页/派单·改派·核验·上传弹窗暂以司机端 driverExampleBaseBoards(demo-list / demo-trailer-detail / demo-trailer-weighing / demo-interaction 等) 作复用底板，按 moduleRoutes 复制微调。后续可按需补齐为 ownExamples。"
+      "note": "签收管理、超期预警暂未产出自有成品页，仍以司机端 driverExampleBaseBoards(demo-list / demo-trailer-detail / demo-trailer-weighing) 或复用管理端订单/运单卡片(card.json 管理端卡片结构)作底板，按 moduleRoutes 复制微调。后续可按需补齐为 ownExamples。"
     },
     {
       "gap": "管理动作细分图标(派单/改派/审核/介入)",

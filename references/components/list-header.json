@@ -1,0 +1,97 @@
+{
+  "slug": "list-header",
+  "name": "管理端列表页绿头筛选栏 Admin List Header",
+  "schemaVersion": 1,
+  "end": "admin",
+  "figmaNode": "订单管理 2586:67715 / 运单管理 2632:79144 / 调度单管理 2857:42960 / 回单上传 3284:77885（绿头区块）",
+  "description": "管理端列表页专属的绿色渐变头部组合件：绿色渐变容器包住 状态栏 + 标题栏 + 搜索框行(含排序/筛选工具) + 筛选下拉行。管理端列表页与司机端列表页最大的视觉区别就是这个『绿头 + 多筛选』头部。值全部来自 token，颜色/间距/圆角不裸写。demo 模式下 sticky 收敛在 375px 手机框内。",
+  "confidence": "high",
+  "variantDimensions": [
+    {
+      "axis": "filterRow",
+      "values": ["下拉行(list-filter)", "胶囊行(list-header--admin__pills)", "无筛选行"]
+    },
+    {
+      "axis": "extras",
+      "values": ["无", "定位栏(locate)", "单据类型Tab(页面级doc-tabs)", "排序触发(sort)"]
+    }
+  ],
+  "anatomy": {
+    "parts": [
+      "container: .list-header--admin（绿色渐变 primary-5→primary-7，sticky）",
+      "statusbar: .statusbar.statusbar--light（白字状态栏，图标 bar_status_white.svg）",
+      "titlebar: .titlebar.titlebar--transparent（透明底 + 白色标题 + 返回 + 胶囊）",
+      "search-row: .list-header--admin__search-row（.searchbox + .searchbox__action×N 排序/筛选）",
+      "filter-row: .list-filter（多个 .list-filter__item 白字下拉均分整行）",
+      "locate(可选): .list-header--admin__locate（定位图标 + 地址，回单上传用）",
+      "pills(可选): .list-header--admin__pills（.list-filter-pill 白描边胶囊筛选，回单上传用）",
+      "sort(可选): .list-header--admin__sort（绿头内白字排序触发，回单上传用）"
+    ],
+    "required": ["container", "statusbar", "titlebar"]
+  },
+  "specs": {
+    "container": {
+      "background": "linear-gradient(90deg, var(--primary-5) 0%, var(--primary-7) 100%)",
+      "position": "sticky（demo 收敛手机框内）",
+      "note": "渐变、白字、圆角、间距全部来自 token；不裸写 hex/px"
+    },
+    "searchRow": "padding 12px 12px 12px 16px；.searchbox flex:1；右侧排序/筛选各 36px",
+    "filterItem": "flex:1 均分；白字 14px Medium + 12px 下箭头 caret；文案超出省略",
+    "filterPill": "白描边胶囊(radius-pill)，白字 12px；用于回单上传",
+    "locate": "定位图标 16px(position_white_16px.svg) + 白字地址单行省略"
+  },
+  "usageScenarios": [
+    { "scenario": "订单/运单/调度单列表页头部", "variant": "下拉行(list-filter)", "when": "搜索框(空格多SAP搜索) + 排序/筛选按钮 + 2~4 个白字下拉（出库入库/场景/执行组织/物流公司 等）" },
+    { "scenario": "回单上传列表页头部", "variant": "胶囊行 + 定位 + 排序 + 单据类型Tab", "when": "单据类型切换(发货单/集配/调度单 页面级 doc-tabs) + 定位栏 + 搜索(确认) + 最新排序 + 执行组织/调度中心 胶囊筛选" }
+  ],
+  "states": [
+    { "state": "default", "trigger": "列表页头部", "class": "list-header--admin" }
+  ],
+  "cssClasses": [
+    "list-header--admin",
+    "list-header--admin__search-row",
+    "list-header--admin__locate",
+    "list-header--admin__pills",
+    "list-header--admin__sort",
+    "list-filter",
+    "list-filter__item",
+    "list-filter__item--active",
+    "list-filter__label",
+    "list-filter__caret",
+    "list-filter-pill",
+    "searchbox__action--active",
+    "dropdown-overlay",
+    "dropdown-overlay--visible",
+    "dropdown-panel",
+    "dropdown-cell",
+    "dropdown-cell--active",
+    "filter-panel",
+    "filter-panel__body",
+    "filter-section",
+    "filter-section__title",
+    "filter-chips",
+    "filter-chip",
+    "filter-chip--active",
+    "filter-select",
+    "filter-actions",
+    "filter-collapse"
+  ],
+  "interactions": {
+    "$description": "管理端列表页头部三种展开交互（从绿头底部展开，蒙层 rgba(0,0,0,0.6)；触发按钮激活变深绿 primary-8）。成品见 examples/admin-order-list.html（JS 内联 togglePanel/pickCell/toggleChip）。",
+    "排序下拉": "点『排序』→ dropdown-panel(最新/最早)，dropdown-cell 单选选中变品牌绿(dropdown-cell--active)；排序按钮变深绿(searchbox__action--active)。",
+    "绿头白字下拉": "点绿头 list-filter__item(出库入库/执行组织等)→ dropdown-panel 列表(如 出库入库/出库/入库)，选中绿字；当前下拉按钮变深绿(list-filter__item--active)。状态栏下方所有下拉统一此形式。",
+    "筛选面板": "点『筛选』→ filter-panel(固定高 350px，内容超出面板内滚)；含 filter-section(日期/发运方式/类型/状态/标识/锁定/分配/预约/统仓) + filter-chip(选中变绿底白字 filter-chip--active) + 底部固定 filter-actions(重置 btn--clear / 查询 btn--primary) + filter-collapse(收起 pill)。"
+  },
+  "doNotInvent": [
+    "非渐变的纯色管理端列表头",
+    "把绿头改成白底(白底是司机端内页头，管理端列表页头为绿色渐变)",
+    "筛选下拉用深色文字(绿头上一律白字)",
+    "为管理端另造一套 statusbar/titlebar(复用司机端 statusbar--light + titlebar--transparent)"
+  ],
+  "exampleRefs": [
+    "examples/admin-order-list.html",
+    "examples/admin-waybill-list.html",
+    "examples/admin-dispatch-list.html",
+    "examples/admin-receipt-list.html"
+  ]
+}
