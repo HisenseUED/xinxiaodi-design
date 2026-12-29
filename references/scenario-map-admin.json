@@ -379,7 +379,7 @@
     {
       "gap": "订单/运单/调度单/回单上传 四模块成品页",
       "status": "resolved",
-      "note": "已补齐为 ownExamples：订单(admin-order-list/detail)、运单(admin-waybill-list/detail)、调度单(admin-dispatch-list/detail/assign/reassign)、回单上传(admin-receipt-list/detail/select/upload)，共 12 个 admin 成品页，均通过 verify-prototype。新增绿头筛选栏组件(list-header) + 管理端卡片 4 variant(card.json)。moduleRoutes 的 baseBoard 已指向对应 admin 页。"
+      "note": "已补齐为 ownExamples：订单(admin-order-list/detail)、运单(admin-waybill-list/detail)、调度单(admin-dispatch-list/detail/assign)、回单上传(admin-receipt-list/select)，共 9 个 admin 成品页，均通过 verify-prototype。新增绿头筛选栏组件(list-header) + 管理端卡片 4 variant(card.json)。moduleRoutes 的 baseBoard 已指向对应 admin 页。"
     },
     {
       "gap": "签收管理 / 超期预警 模块成品页",

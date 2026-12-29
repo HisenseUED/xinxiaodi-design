@@ -81,6 +81,9 @@ function resolveDs(p) {
   if (!p) return p;
   return path.isAbsolute(p) ? p : path.resolve(REPO_ROOT, p);
 }
+function canonical(p) {
+  try { return fs.realpathSync(p); } catch { return p; }
+}
 function read(p) {
   return fs.readFileSync(p, 'utf8');
 }
@@ -112,8 +115,9 @@ function main() {
     process.exit(args.help ? 0 : 1);
   }
 
-  const htmlPath = resolveMaybe(args.html);
-  const dsDir = resolveDs(args.ds);
+  // 统一成真实路径：macOS 的 /tmp 是 /private/tmp 的链接，不统一会把合法图标误判为越界
+  const htmlPath = canonical(resolveMaybe(args.html));
+  const dsDir = canonical(resolveDs(args.ds));
   const assetsDir = path.join(dsDir, 'assets');
   const uiCssPath = path.join(dsDir, 'ui.css');
 
@@ -395,7 +399,7 @@ function checkIconPaths(files, htmlDir, dsDir, assetsDir, constMap) {
       continue;
     }
     localChecked++;
-    const abs = path.resolve(htmlDir, ref);
+    const abs = canonical(path.resolve(htmlDir, ref));
 
     if (ref.includes('xinxiaodi-design-system') || abs.includes('xinxiaodi-design-system')) {
       addError(`图标指向旧目录 xinxiaodi-design-system/：${img.raw}  (出现于 ${path.basename(img.file)})`);
